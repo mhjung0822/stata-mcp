@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stata MCP 사용법</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html { color-scheme: light; }
+body { margin: 0; font-size: 14px; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* 배치: 왼쪽에 "하고 싶은 일" 목록, 오른쪽에 그 일의 말하는 법 + 진행 모습. 좁으면 목록이 위로 올라가 칩이 된다. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --sunken: #e9edf2;
+  --ink: #17212d;
+  --muted: #5b6878;
+  --line: #d5dbe3;
+  --accent: #1a476f;
+  --accent-soft: #dfe9f3;
+  --on-accent: #ffffff;
+  --results-bg: #fbfcfd;
+  --cmd: #b5532c;
+  --stata-soft: #f8e6dc;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+    --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25;
+    --results-bg: #141b23; --cmd: #e58d68; --stata-soft: #3a261c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+  --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25;
+  --results-bg: #141b23; --cmd: #e58d68; --stata-soft: #3a261c; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+.wrap {
+  max-width: 1080px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 24px;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 21px; font-weight: 600; text-wrap: balance; }
+h3 { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+
+.top { display: flex; flex-direction: column; gap: 6px; }
+.top p { color: var(--muted); }
+.top .ver { font-size: 13px; font-variant-numeric: tabular-nums; }
+.top .ver b { color: var(--ink); font-weight: 600; }
+.top .ver code { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+.draft { align-self: flex-start; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 1px 8px; }
+
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.nav button {
+  font: inherit; color: var(--ink); text-align: left; background: none; border: 0; border-radius: 6px;
+  padding: 8px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 0;
+}
+.nav button small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.nav button:hover { background: var(--sunken); }
+.nav button[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
+.nav button[aria-current="true"] small { color: var(--on-accent); opacity: 0.8; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.panel-head { display: flex; flex-direction: column; gap: 6px; }
+.panel-head p { color: var(--muted); }
+.block { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+/* 말하는 법 */
+.says { display: flex; flex-direction: column; gap: 8px; }
+.say { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--stata-soft); border-radius: 8px; padding: 10px 12px 10px 12px; }
+.say.stata { background: var(--accent-soft); }
+.tag { font-size: 12px; font-weight: 600; border-radius: 4px; padding: 0 8px; min-width: 4.6em; text-align: center; background: var(--cmd); color: var(--on-accent); }
+.tag.stata { background: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding-top: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.say .phrase { font-weight: 500; overflow-wrap: anywhere; }
+.say .phrase.cmd { font-family: var(--mono); font-size: 13.5px; font-weight: 400; }
+.say .where { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.say .where code { font-family: var(--mono); font-size: 12.5px; color: var(--cmd); overflow-wrap: anywhere; }
+.copy { font: inherit; font-size: 12.5px; color: var(--accent); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
+.copy:hover { border-color: var(--accent); }
+
+/* 진행 모습 */
+.talk { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.turn { display: flex; flex-direction: column; gap: 2px; min-width: 0; border-left: 3px solid var(--line); padding-left: 14px; }
+.turn .who { font-size: 12px; font-weight: 600; color: var(--muted); }
+.turn.user, .turn.claude { border-left-color: var(--cmd); }
+.turn.user .who, .turn.claude .who { color: var(--cmd); }
+.turn.stata { border-left-color: var(--accent); }
+.turn.stata .who { color: var(--accent); }
+.turn.user .text { font-weight: 500; }
+.turn.side .text { color: var(--muted); font-size: 13.5px; }
+.turn.side .text::before { content: "→ "; }
+.results { background: var(--results-bg); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+.results pre { margin: 0; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; white-space: pre; color: var(--ink); font-variant-numeric: tabular-nums; }
+.results .c { color: var(--accent); font-weight: 500; }
+
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tablebox table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.tablebox th, .tablebox td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tablebox tr:last-child td { border-bottom: 0; }
+.tablebox th { font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--sunken); white-space: nowrap; }
+.tablebox td:nth-child(3) { font-family: var(--mono); font-size: 12.5px; }
+.tablebox td:last-child { color: var(--muted); }
+
+.part { display: flex; flex-direction: column; gap: 20px; min-width: 0; border-top: 1px solid var(--line); padding-top: 22px; }
+.part-title { font-size: 17px; color: var(--ink); letter-spacing: 0; }
+.note { font-size: 13.5px; color: var(--muted); }
+.filebox { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.filehead { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 8px 6px 14px; background: var(--sunken); font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.filebox .scroll { overflow-x: auto; background: var(--results-bg); }
+.filebox pre { margin: 0; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; white-space: pre; }
+
+.dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 10px 14px; }
+.dl a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+.dl a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dl .phrase { grid-column: 1 / -1; font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.dl .where { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+
+.steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.steps span { font-size: 12.5px; background: var(--sunken); border-radius: 999px; padding: 2px 10px; }
+
+.tip { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+.tip b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .nav button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; }
+  .nav button small { display: none; }
+  .panel { padding: 18px 16px; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Stata MCP 사용법</h1>
+    <p class="ver">기준 버전 <b>0.14.1</b> · 2026-11-29 고침 · 내 버전은 Stata 에서 <code>mcp_server, status</code> 로 확인</p>
+    <p>하고 싶은 일을 고르면 채팅에 뭐라고 말하면 되는지, 그 뒤 어떻게 진행되는지 보여 줍니다. 문구는 복사해서 그대로 써도 됩니다.</p>
+    <div class="legend">
+      <span><b class="tag">Claude</b> Claude 채팅에 입력</span>
+      <span><b class="tag stata">Stata</b> Stata 명령 창에 입력</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="nav" id="nav" aria-label="하고 싶은 일"></nav>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+</div>
+
+<script>
+var TOPICS = [
+  {
+    id: "start", name: "시작하기", hint: "연결하고 첫 인사",
+    lead: "Stata 와 Claude 를 각각 켜고, 한 줄씩만 치면 준비가 끝납니다. 어느 쪽을 먼저 켜도 됩니다.",
+    says: [
+      { text: "mcp_setup", cmd: true, at: "stata", where: "Stata 를 켤 때마다 한 번" },
+      { text: "/stata-setup", cmd: true, where: "연결 확인과 작업 지침 읽기" },
+      { text: "사용법 알려 줘", where: "이 페이지를 다시 열고 싶을 때" }
+    ],
+    talk: [
+      { who: "user", text: "사용법 알려 줘" },
+      { who: "side", text: "옆 패널에 이 페이지가 열립니다" },
+      { who: "claude", text: "사용법을 옆에 열어 두었습니다. 예제 데이터로 하나 같이 해 볼까요? 분석 시키기, 변수 창, Stata 에서 결과 보내기 중에 골라 주세요." },
+      { who: "user", text: "분석 시키기" },
+      { who: "claude", text: "auto 데이터를 열고 회귀를 하나 돌려 보겠습니다. 지금 Stata 에 열려 있는 데이터가 닫히는데 괜찮을까요?" }
+    ],
+    tip: "<b>연결됐는지 모르겠으면</b> 채팅에 “Stata 연결됐어?” 라고 물어보세요. 버전과 작업폴더가 한 줄로 돌아오면 연결된 것입니다."
+  },
+  {
+    id: "skills", name: "스킬 쓰기", hint: "/ 로 시작하는 정해진 동작",
+    lead: "스킬은 채팅에 / 로 시작해 입력하는 명령입니다. 말로 요청하면 Claude 가 뜻을 해석해 알맞은 방법을 고르고, 스킬은 정해진 동작을 그대로 합니다. 명령을 정확히 알거나 결과만 빨리 보고 싶을 때 씁니다.",
+    saysTitle: "스킬 목록",
+    says: [
+      { text: "/stata-setup", cmd: true, where: "세션을 시작할 때. 연결·작업폴더 확인과 작업 지침 읽기. 지침만 다시 읽으려면 /stata-instruction" },
+      { text: "/stata-exec tabulate foreign", cmd: true, where: "뒤에 적은 명령을 고치지 않고 그대로 실행" },
+      { text: "/stata-async bootstrap, reps(5000): regress price mpg weight", cmd: true, where: "오래 걸리는 명령을 뒤에서 돌리고 대화 계속" },
+      { text: "/stata-pull", cmd: true, where: "Stata 에서 보낸 결과, 뒤에서 돌린 결과 가져오기" },
+      { text: "/stata-help xtreg fe.vce", cmd: true, where: "문법·옵션을 도움말 원문으로 확인" },
+      { text: "/stata-data-context", cmd: true, where: "데이터 상태를 다시 읽기. 자세히는 /stata-data-fullcontext" },
+      { text: "/stata-graph-export", cmd: true, where: "지금 그래프를 PNG 로 작업폴더에 저장" },
+      { text: "/stata-vars", cmd: true, where: "변수 창 열기" },
+      { text: "/stata-push on", cmd: true, where: "push 앱을 열고 이 대화에서 자동으로 받기. 끄려면 off" },
+      { text: "/stata-workflow 패널 분석", cmd: true, where: "워크플로 시작. 절차를 안 적으면 어떤 절차인지부터 묻습니다" }
+    ],
+    tableTitle: "같은 일, 두 가지 방법",
+    table: {
+      head: ["하고 싶은 것", "말로", "스킬로", "고르는 기준"],
+      rows: [
+        ["데이터 열기", "auto 데이터 열어 줘", "/stata-exec sysuse auto", "명령을 정확히 알면 스킬이 빠름"],
+        ["검정 실행", "이분산 검정 해 줘", "/stata-exec estat hettest", "해석까지 원하면 말로"],
+        ["오래 걸리는 작업", "부트스트랩 5000번 돌려 줘", "/stata-async bootstrap, reps(5000): …", "길 것이 분명하면 스킬로 바로"],
+        ["문법 확인", "vce 옵션 뭐 있어?", "/stata-help xtreg fe.vce", "Claude 가 옵션을 틀릴 때"],
+        ["데이터 다시 읽기", "지금 데이터 다시 확인해 봐", "/stata-data-context", "Stata 창에서 데이터를 바꾼 뒤"]
+      ]
+    },
+    talk: [
+      { who: "user", text: "/stata-exec tabulate foreign" },
+      { who: "stata", lines: [
+        [". tabulate foreign", 1],
+        ["", 0],
+        [" Car origin |      Freq.     Percent        Cum.", 0],
+        ["------------+-----------------------------------", 0],
+        ["   Domestic |         52       70.27       70.27", 0],
+        ["    Foreign |         22       29.73      100.00", 0],
+        ["------------+-----------------------------------", 0],
+        ["      Total |         74      100.00", 0]
+      ] },
+      { who: "claude", text: "실행했습니다. (해석을 덧붙이지 않습니다)" },
+      { who: "user", text: "이분산 검정 해 줘" },
+      { who: "claude", text: "직전 회귀에 estat hettest 를 실행했습니다. (결과와 해석) …" }
+    ],
+    tip: "<b>세션은 /stata-setup 으로 시작</b>하세요. 출력 형식이나 분석 규칙 같은 선호는 작업 지침에 적어 두면 이때 함께 읽힙니다."
+  },
+  {
+    id: "instruction", name: "작업 지침 만들기", hint: "출력 형식·규칙을 한 번만 적기",
+    lead: "결과를 어떤 형식으로 보여 줄지, 해석은 어느 깊이로 할지, 늘 쓰는 옵션은 무엇인지 같은 선호를 지침으로 적어 둡니다. 만드는 방법은 아래 셋 중 하나만 고르면 되고, 고치는 방법은 모두 같습니다. /stata-setup 을 실행할 때 Claude 가 참조하는 지침이고, 읽은 뒤에는 그 세션 내내 그대로 따릅니다.",
+    parts: [
+      {
+        name: "처음부터 만들기",
+        lead: "정해 둔 것이 없을 때 씁니다. Claude 가 몇 가지를 묻고, 답한 대로 지침을 써서 저장합니다.",
+        says: [
+          { text: "stata-instruction 스킬 만들어 줘", where: "Claude 가 선호를 묻고 초안을 보여 준 뒤 저장합니다" }
+        ],
+        talk: [
+          { who: "user", text: "stata-instruction 스킬 만들어 줘" },
+          { who: "claude", text: "세 가지만 여쭙겠습니다. 결과 아래에 해석을 붙일까요? 추정 결과를 표로 다시 정리할까요? 실행한 Stata 코드와 결과를 답에 같이 보여 드릴까요?" },
+          { who: "user", text: "해석은 짧게, 표는 요청할 때만, Stata 코드하고 결과도 같이 보여 줘" },
+          { who: "claude", text: "이렇게 적겠습니다. (지침 초안을 보여 줌) 저장할까요?" },
+          { who: "user", text: "저장해" },
+          { who: "side", text: "stata-instruction 스킬로 저장합니다. Claude Code 에서는 Claude 가 바로 등록하고, 그 밖에서는 스킬 파일을 만들어 드리니 스킬로 올리면 됩니다" },
+          { who: "claude", text: "저장했습니다. 지금부터 이 지침대로 답하고, 다음 세션에서는 /stata-setup 때 읽습니다." }
+        ]
+      },
+      {
+        name: "예시를 참조해서 만들기",
+        lead: "아래 지침 예시를 복사해 Claude 채팅에 붙여 넣고, 그 아래에 바꿀 점을 말합니다.",
+        says: [
+          { text: "이 지침 그대로 stata-instruction 스킬로 저장해 줘", where: "예시를 그대로 쓰기" },
+          { text: "이 지침에서 해석은 빼고, 표는 요청할 때만 만들게 고쳐서 stata-instruction 스킬로 저장해 줘", where: "바꿀 점만 말하기" }
+        ],
+    file: {
+      title: "지침 예시",
+      name: "stata-instruction / SKILL.md",
+      text: "## 실행 형식\n- 실행할 명령을 먼저 코드블록으로 보여 주고 실행\n- 결과는 생략 없이 전체 출력\n- list 같은 데이터 행 출력은 Stata 창에서 확인 (답에 넣지 않음)\n\n## 결과 해석\n- 결과 아래에 해석을 덧붙임 (통계 초중급 수준)\n\n## 추정 결과 표기\n- 계수 + 표준오차 + 유의수준(*, **, ***)\n- 모형이 여러 개면 모형마다 표를 따로\n\n## 범주형 변수\n- 범주형 설명변수에는 i. 를 붙임"
+    }
+      },
+      {
+        name: "예시 스킬을 내려받아 쓰기",
+        lead: "미리 만들어 둔 예시 스킬을 그대로 올려 씁니다. 바꿀 점은 올린 뒤에 Claude 에게 말하면 됩니다. 위 두 방법 중 하나로 만들었다면 내려받을 필요가 없습니다.",
+    link: {
+      title: "예시 스킬 내려받기",
+      label: "stata-instruction.zip 내려받기",
+      url: "https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/claude-plugins/stata-instruction.zip",
+      note: "새 탭에서 받아집니다. 안 열리면 주소를 복사해 브라우저에 붙여 넣으세요. 받은 파일을 그대로 스킬로 올립니다"
+    }
+      },
+      {
+        name: "만든 뒤 고치기",
+        lead: "어느 방법으로 만들었든 같습니다. 바꿀 점을 Claude 에게 말하면 됩니다.",
+        says: [
+          { text: "stata-instruction 스킬에 ‘Stata 코드하고 결과도 같이 보여 줘’ 추가해 줘", where: "Claude Code 에서는 Claude 가 바로 고치고, 그 밖에서는 고친 스킬 파일을 드립니다" }
+        ]
+      }
+    ],
+    tip: "<b>스킬 이름은 stata-instruction 이어야</b> /stata-setup 이 읽습니다. 플러그인과 따로 설치하므로 업데이트해도 고친 내용이 남습니다. 형식뿐 아니라 분석 규칙, 자주 쓰는 옵션, 해석 깊이, 답하는 언어까지 적을 수 있습니다."
+  },
+  {
+    id: "run", name: "분석 시키기", hint: "말로 요청하면 Stata 가 실행",
+    lead: "명령을 몰라도 됩니다. 하려는 분석을 말하면 Claude 가 Stata 명령으로 바꿔 실행하고, 결과는 Stata 창과 채팅 양쪽에 나옵니다.",
+    says: [
+      { text: "auto 데이터 불러와서 price 를 mpg 와 weight 로 회귀해 줘", where: "해석까지 받고 싶을 때" },
+      { text: "/stata-exec regress price mpg weight", cmd: true, where: "명령을 알고 있고, 고치지 말고 그대로 돌리길 원할 때" },
+      { text: "잔차 그래프도 그려 줘", where: "앞 결과에 이어서" }
+    ],
+    talk: [
+      { who: "user", text: "auto 데이터 불러와서 price 를 mpg 와 weight 로 회귀해 줘" },
+      { who: "side", at: "stata", text: "명령이 실행됩니다" },
+      { who: "stata", lines: [
+        [". sysuse auto, clear", 1],
+        ["(1978 automobile data)", 0],
+        ["", 0],
+        [". regress price mpg weight", 1],
+        ["", 0],
+        ["       price | Coefficient  Std. err.      t    P>|t|", 0],
+        ["-------------+----------------------------------------", 0],
+        ["         mpg |  -49.51222   86.15604    -0.57   0.567", 0],
+        ["      weight |   1.746559   .6413538     2.72   0.008", 0],
+        ["       _cons |   1946.069    3597.05     0.54   0.590", 0]
+      ], note: "출력 일부" },
+      { who: "claude", text: "weight 가 1파운드 늘면 price 가 약 1.75달러 높습니다 (p = 0.008). mpg 는 weight 를 통제하면 유의하지 않습니다." }
+    ],
+    tip: "<b>결과만 보고 싶으면</b> 스킬(<code>/stata-exec</code>)이 빠릅니다. 자연어는 Claude 가 해석을 덧붙입니다."
+  },
+  {
+    id: "async", name: "오래 걸리는 작업", hint: "돌려 놓고 계속 대화",
+    lead: "bootstrap 이나 simulate 처럼 오래 걸리는 명령은 뒤에서 돌리고, 그동안 다른 이야기를 할 수 있습니다.",
+    says: [
+      { text: "부트스트랩 5000번 돌려 줘", where: "Claude 가 길다고 판단하면 뒤에서 실행" },
+      { text: "/stata-async bootstrap, reps(5000): regress price mpg weight", cmd: true, where: "처음부터 뒤에서 돌리도록 지정" },
+      { text: "결과 보여 줘", where: "끝났는지 확인하고 가져오기. 스킬로는 /stata-pull" }
+    ],
+    talk: [
+      { who: "user", text: "부트스트랩 5000번 돌려 줘" },
+      { who: "claude", text: "실행을 시작했습니다. 도는 동안 다른 작업을 하셔도 됩니다." },
+      { who: "user", text: "그동안 표준오차를 부트스트랩으로 구하는 이유 좀 설명해 줘" },
+      { who: "claude", text: "(설명) …" },
+      { who: "user", text: "결과 보여 줘" },
+      { who: "claude", text: "끝났습니다. 소요 시간과 결과를 정리해 드립니다." }
+    ],
+    tip: "<b>한 번에 하나만</b> 돕니다. 도는 중에 다른 Stata 명령을 요청하면 실행 중이라고 바로 알려 줍니다."
+  },
+  {
+    id: "vars", name: "변수 창", hint: "이름·라벨 보면서 고르기",
+    lead: "Claude 옆에 변수 목록을 띄워 두고, 거기서 고른 변수나 적어 둔 모형식을 말 한마디로 씁니다.",
+    says: [
+      { text: "변수 창 열어 줘", where: "스킬로는 /stata-vars" },
+      { text: "선택한 변수 기초통계량", where: "「선택」 칸에 담은 변수로" },
+      { text: "모형 돌려 줘", where: "「모형」 칸에 적은 식 그대로" }
+    ],
+    talk: [
+      { who: "user", text: "변수 창 열어 줘" },
+      { who: "side", text: "옆 패널에 변수 창이 열립니다. price, mpg, weight 를 체크합니다" },
+      { who: "user", text: "선택한 변수 기초통계량" },
+      { who: "stata", lines: [
+        [". summarize price mpg weight", 1],
+        ["", 0],
+        ["    Variable |        Obs        Mean    Std. dev.       Min        Max", 0],
+        ["-------------+---------------------------------------------------------", 0],
+        ["       price |         74    6165.257    2949.496       3291      15906", 0],
+        ["         mpg |         74     21.2973    5.785503         12         41", 0],
+        ["      weight |         74    3019.459    777.1936       1760       4840", 0]
+      ] }
+    ],
+    tip: "<b>둘 다 비어 있으면</b> Claude 는 추측하지 않고 어느 변수인지 묻습니다. 다른 데이터를 열면 선택과 모형은 비워집니다."
+  },
+  {
+    id: "push", name: "Stata 에서 결과 보내기", hint: "직접 돌린 결과를 Claude 로",
+    lead: "Stata 창에서 직접 분석하다가, 보여 주고 싶은 결과만 Claude 에게 보냅니다. 보낸 결과는 사라지지 않고 쌓입니다.",
+    says: [
+      { text: "llm push > regress price mpg weight", cmd: true, at: "stata", where: "실행하면서 결과를 보냄" },
+      { text: "push 결과 가져와", where: "스킬로는 /stata-pull" },
+      { text: "푸쉬앱 켜 줘", where: "보내는 즉시 이 대화가 받게 하려면" },
+      { text: "llm push, req(계수 해석해 줘) > regress price mpg weight", cmd: true, at: "stata", where: "요청까지 함께 보냄" }
+    ],
+    talk: [
+      { who: "side", at: "stata", text: "llm push > regress price mpg weight 를 직접 실행합니다" },
+      { who: "user", text: "push 결과 가져와" },
+      { who: "claude", text: "#1 regress price mpg weight 결과를 가져왔습니다. (정리) …" },
+      { who: "user", text: "아까 그 결과에 ‘최종 스펙’ 메모 달아 줘" },
+      { who: "claude", text: "#1 에 메모를 달았습니다. 나중에 “최종 스펙 찾아 줘” 로 다시 부를 수 있습니다." }
+    ],
+    tip: "<b>자동으로 받기는 기본이 꺼짐</b>입니다. 켜지 않았다면 “push 결과 가져와” 라고 할 때 가져옵니다."
+  },
+  {
+    id: "workflow", name: "워크플로 (베타)", hint: "단계별 질문으로 보고서까지",
+    lead: "패널 분석과 패널 데이터 생성은 정해진 절차가 있습니다. 화면이 단계마다 묻고, 답한 대로 실행해 보고서를 만듭니다.",
+    says: [
+      { text: "워크플로로 돌려 줘", where: "어떤 절차인지부터 묻습니다. 스킬로는 /stata-workflow" },
+      { text: "/stata-workflow 패널 분석", cmd: true, where: "절차를 같이 지정" },
+      { text: "워크플로에서 grade 빼 줘", where: "화면에서 답하는 중에 채팅으로 고치기" }
+    ],
+    steps: ["시작", "모형", "패널", "변수", "보고서", "점검", "실행 확인"],
+    talk: [
+      { who: "user", text: "워크플로로 돌려 줘" },
+      { who: "side", text: "옆 패널에 워크플로 화면이 열리고 첫 질문이 나옵니다" },
+      { who: "user", text: "워크플로 지금 어디야" },
+      { who: "claude", text: "「변수」 단계입니다. 종속변수는 정해졌고 설명변수를 고르는 중입니다." },
+      { who: "side", text: "실행이 끝나면 보고서 화면이 열립니다. Word · 한글 · do-file 로 저장" }
+    ],
+    tip: "<b>해석은 보고서에 넣지 않습니다.</b> 결과표와 민감도 분석까지만 들어가고, 해석이 필요하면 채팅에서 물어보세요."
+  },
+  {
+    id: "help", name: "막힐 때", hint: "문법 확인 · 데이터 다시 읽기",
+    lead: "Claude 가 옵션을 틀리게 쓰거나 데이터를 잘못 알고 있을 때, 원문과 현재 상태를 다시 읽게 합니다.",
+    says: [
+      { text: "Stata help 에서 확인해 봐", where: "Claude 가 옵션이나 문법을 틀렸을 때. 도움말 원문을 읽고 고쳐서 다시 실행합니다" },
+      { text: "xtreg 옵션 뭐 있었지?", where: "도움말에서 필요한 부분만 찾아 답합니다" },
+      { text: "/stata-help xtreg fe.vce", cmd: true, where: "특정 옵션을 정확히 짚어 확인" },
+      { text: "지금 데이터 다시 확인해 봐", where: "Stata 창에서 직접 데이터를 바꾼 뒤. 스킬로는 /stata-data-context" },
+      { text: "그래프 PNG 로 저장해 줘", where: "작업폴더에 저장. 스킬로는 /stata-graph-export" }
+    ],
+    talk: [
+      { who: "side", at: "stata", text: "Claude 가 실행한 명령이 옵션 오류로 끝납니다" },
+      { who: "user", text: "Stata help 에서 확인해 봐" },
+      { who: "claude", text: "도움말을 확인했습니다. xtreg, fe 에서는 vce(cluster id) 로 써야 합니다. 고쳐서 다시 실행했습니다." },
+      { who: "user", text: "/stata-help xtreg fe.vce" },
+      { who: "claude", text: "xtreg, fe 의 vce() 에는 conventional, robust, cluster clustvar, bootstrap, jackknife 를 쓸 수 있습니다." },
+      { who: "user", text: "지금 데이터 다시 확인해 봐" },
+      { who: "claude", text: "작업폴더, 관측 수, 변수 수를 다시 읽었습니다. 이후 답은 이 상태를 기준으로 합니다." }
+    ],
+    tip: "<b>연결이 끊긴 것 같으면</b> Stata 에서 <code>mcp_setup</code> 을 다시 치면 됩니다."
+  }
+];
+
+var WHO = { user: "나", claude: "Claude", stata: "Stata 결과 창", side: "" };
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function copyButton(text, target) {
+  var b = el("button", "copy", "복사");
+  b.type = "button";
+  b.addEventListener("click", function () {
+    var done = function () { b.textContent = "복사됨"; setTimeout(function () { b.textContent = "복사"; }, 1400); };
+    var fallback = function () {
+      var phrase = target || b.parentNode.querySelector(".phrase");
+      var r = document.createRange(); r.selectNodeContents(phrase);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = "선택됨";
+      setTimeout(function () { b.textContent = "복사"; }, 1400);
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+  return b;
+}
+
+function renderPanel(t) {
+  var panel = document.getElementById("panel");
+  panel.textContent = "";
+
+  var head = el("div", "panel-head");
+  head.appendChild(el("h2", null, t.name));
+  head.appendChild(el("p", null, t.lead));
+  panel.appendChild(head);
+
+  (t.parts || []).forEach(function (p) {
+    var sec = el("section", "part");
+    var ph = el("div", "panel-head");
+    ph.appendChild(el("h3", "part-title", p.name));
+    ph.appendChild(el("p", null, p.lead));
+    sec.appendChild(ph);
+    renderBody(sec, p);
+    panel.appendChild(sec);
+  });
+  renderBody(panel, t);
+}
+
+function renderBody(panel, t) {
+
+  if (t.file) {
+    var bf = el("div", "block");
+    bf.appendChild(el("h3", null, t.file.title));
+    if (t.file.note) bf.appendChild(el("p", "note", t.file.note));
+    var fb = el("div", "filebox");
+    var fh = el("div", "filehead");
+    fh.appendChild(el("span", null, t.file.name));
+    var fpre = el("pre", null, t.file.text);
+    fh.appendChild(copyButton(t.file.text, fpre));
+    var fs = el("div", "scroll");
+    fs.appendChild(fpre);
+    fb.appendChild(fh);
+    fb.appendChild(fs);
+    bf.appendChild(fb);
+    panel.appendChild(bf);
+  }
+
+  var b1 = el("div", "block");
+  if (!t.says || !t.says.length) b1.hidden = true;
+  b1.appendChild(el("h3", null, t.saysTitle || "이렇게 말하세요"));
+  var says = el("div", "says");
+  (t.says || []).forEach(function (s) {
+    var inStata = s.at === "stata";
+    var row = el("div", "say" + (inStata ? " stata" : ""));
+    row.appendChild(el("b", "tag" + (inStata ? " stata" : ""), inStata ? "Stata" : "Claude"));
+    row.appendChild(el("span", "phrase" + (s.cmd ? " cmd" : ""), s.text));
+    row.appendChild(copyButton(s.text));
+    row.appendChild(el("span", "where", s.where));
+    says.appendChild(row);
+  });
+  b1.appendChild(says);
+  panel.appendChild(b1);
+
+  if (t.link) {
+    var bl = el("div", "block");
+    bl.appendChild(el("h3", null, t.link.title));
+    var dl = el("div", "dl");
+    var a = el("a", null, t.link.label);
+    a.href = t.link.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    dl.appendChild(a);
+    dl.appendChild(copyButton(t.link.url));
+    dl.appendChild(el("span", "phrase", t.link.url));
+    dl.appendChild(el("span", "where", t.link.note));
+    bl.appendChild(dl);
+    panel.appendChild(bl);
+  }
+
+  if (t.table) {
+    var bt = el("div", "block");
+    bt.appendChild(el("h3", null, t.tableTitle));
+    var box2 = el("div", "tablebox");
+    var tb = el("table");
+    var hr = el("tr");
+    t.table.head.forEach(function (h) { hr.appendChild(el("th", null, h)); });
+    tb.appendChild(hr);
+    t.table.rows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (c) { tr.appendChild(el("td", null, c)); });
+      tb.appendChild(tr);
+    });
+    box2.appendChild(tb);
+    bt.appendChild(box2);
+    panel.appendChild(bt);
+  }
+
+  if (t.steps) {
+    var bs = el("div", "block");
+    bs.appendChild(el("h3", null, "화면의 단계"));
+    var st = el("div", "steps");
+    t.steps.forEach(function (s) { st.appendChild(el("span", null, s)); });
+    bs.appendChild(st);
+    panel.appendChild(bs);
+  }
+
+  var b2 = el("div", "block");
+  if (!t.talk || !t.talk.length) b2.hidden = true;
+  b2.appendChild(el("h3", null, "이렇게 진행됩니다"));
+  var talk = el("div", "talk");
+  (t.talk || []).forEach(function (m) {
+    var turn = el("div", "turn " + m.who + (m.at ? " " + m.at : ""));
+    var label = m.who === "side" ? (m.at === "stata" ? "Stata 창" : "") : WHO[m.who];
+    if (label) turn.appendChild(el("span", "who", label + (m.note ? " · " + m.note : "")));
+    if (m.who === "stata") {
+      var box = el("div", "results");
+      var pre = el("pre");
+      m.lines.forEach(function (ln, i) {
+        var span = el("span", ln[1] ? "c" : null, ln[0]);
+        pre.appendChild(span);
+        if (i < m.lines.length - 1) pre.appendChild(document.createTextNode("\n"));
+      });
+      box.appendChild(pre);
+      turn.appendChild(box);
+    } else {
+      turn.appendChild(el("span", "text", m.text));
+    }
+    talk.appendChild(turn);
+  });
+  b2.appendChild(talk);
+  panel.appendChild(b2);
+
+  if (t.tip) {
+    var tip = el("p", "tip");
+    tip.innerHTML = t.tip;
+    panel.appendChild(tip);
+  }
+}
+
+function select(id) {
+  var t = TOPICS.filter(function (x) { return x.id === id; })[0] || TOPICS[0];
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"), function (b) {
+    b.setAttribute("aria-current", b.dataset.id === t.id ? "true" : "false");
+  });
+  renderPanel(t);
+}
+
+(function init() {
+  var nav = document.getElementById("nav");
+  TOPICS.forEach(function (t) {
+    var b = el("button");
+    b.type = "button";
+    b.dataset.id = t.id;
+    b.appendChild(el("span", null, t.name));
+    b.appendChild(el("small", null, t.hint));
+    b.addEventListener("click", function () { select(t.id); });
+    nav.appendChild(b);
+  });
+  select("run");
+})();
+</script>
+</body>
+</html>
