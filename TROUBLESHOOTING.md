@@ -45,7 +45,7 @@ Stata 에서:
 net install stata-mcp, from("https://raw.githubusercontent.com/mhjung0822/stata-mcp/java/release") replace
 ```
 
-- Claude 쪽 플러그인은 [이전 방식용 `stata-mcp.plugin`](https://raw.githubusercontent.com/mhjung0822/stata-mcp/java/claude-plugins/stata-mcp.plugin) 을 README 4-2 의 Claude 파일 업로드 방법으로 올립니다
+- Claude 쪽 플러그인은 [이전 방식용 `stata-mcp.plugin`](https://raw.githubusercontent.com/mhjung0822/stata-mcp/java/claude-plugins/stata-mcp.plugin) 을 [INSTALL.md](INSTALL.md) 3-1 의 방법으로 올립니다
 - 이전 방식에서는 Stata 에서 `mcp_setup` 을 먼저 실행한 뒤 Claude 를 켭니다
 - Stata 를 켤 때 나오는 새 버전 안내는 `mcp_setup, updatecheck(off)` 로 끕니다
 - 사용법은 [이전 방식 문서](https://github.com/mhjung0822/stata-mcp/tree/java) 를 보세요
