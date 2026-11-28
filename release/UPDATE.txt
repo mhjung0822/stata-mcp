@@ -1,0 +1,6 @@
+- Cleaner connect screen; details in: mcp_setup, status
+- Ask Claude "how do I use Stata MCP?" (or /stata-guide)
+- /stata-setup no longer asks; put what you want in your instructions
+To update: quit Stata and Claude, check the tray icon is gone,
+then start Stata and run: mcp_setup, update
+Details: https://mhjung0822.github.io/stata-mcp/news/

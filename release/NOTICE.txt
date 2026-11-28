@@ -1,0 +1,2 @@
+Install the Claude plugin from the marketplace to get updates automatically.
+Details: https://mhjung0822.github.io/stata-mcp/news/#notice

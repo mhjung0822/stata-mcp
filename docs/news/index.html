@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stata MCP 소식</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html { color-scheme: light; }
+body { margin: 0; font-size: 14px; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* 배치: 한 줄 폭의 문서. 위에 두 구역(업데이트 · 공지)으로 가는 칩, 아래로 버전별 묶음이 최신부터 쌓인다. 사용법 페이지와 같은 색 · 글꼴. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --sunken: #e9edf2;
+  --ink: #17212d;
+  --muted: #5b6878;
+  --line: #d5dbe3;
+  --accent: #1a476f;
+  --accent-soft: #dfe9f3;
+  --on-accent: #ffffff;
+  --results-bg: #fbfcfd;
+  --cmd: #b5532c;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+    --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25;
+    --results-bg: #141b23; --cmd: #e58d68; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+  --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25;
+  --results-bg: #141b23; --cmd: #e58d68; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 24px;
+}
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 21px; font-weight: 600; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; }
+h4 { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wrap: anywhere; }
+
+.top { display: flex; flex-direction: column; gap: 6px; }
+.top p { color: var(--muted); }
+.draft { align-self: flex-start; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 1px 8px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { font-size: 13.5px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 14px; background: var(--surface); }
+.jump a:hover { border-color: var(--accent); }
+
+.section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.release { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.release-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.release-head .ver { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+.release-head .date { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.block { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.changes { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.changes li { display: flex; flex-direction: column; gap: 2px; border-left: 3px solid var(--accent-soft); padding-left: 14px; }
+.changes b { font-weight: 600; }
+.changes span { color: var(--muted); font-size: 14px; }
+
+.results { background: var(--results-bg); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+.results pre { margin: 0; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; white-space: pre; color: var(--ink); font-variant-numeric: tabular-nums; }
+.results .c { color: var(--accent); font-weight: 500; }
+
+.steps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.steps li::marker { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.steps small { display: block; color: var(--muted); font-size: 13.5px; }
+
+.notices { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.notices li { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+.notices li:last-child { border-bottom: 0; }
+.notices time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.notices div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notices b { font-weight: 600; }
+.notices span { color: var(--muted); font-size: 14px; }
+
+.foot { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 22px; }
+  .release { padding: 18px 16px 20px; }
+  .notices li { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="draft">0.14.1 은 곧 배포됩니다</span>
+    <h1>Stata MCP 소식</h1>
+    <p>버전마다 바뀐 것과 공지를 모아 둡니다. 최신이 위에 있습니다.</p>
+    <nav class="jump" aria-label="구역">
+      <a href="#update">업데이트</a>
+      <a href="#notice">공지</a>
+    </nav>
+  </header>
+
+  <section class="section" id="update">
+    <h2>업데이트</h2>
+
+    <article class="release">
+      <div class="release-head">
+        <span class="ver">0.14.1</span>
+        <span class="date">2026-11-29</span>
+      </div>
+
+      <div class="block">
+        <h4>바뀐 것</h4>
+        <ul class="changes">
+          <li>
+            <b>연결 화면이 정리됐습니다</b>
+            <span><code>mcp_setup</code> 을 치면 진행 줄 하나와 연결 정보만 나옵니다. 주소는 누르면 열립니다.</span>
+          </li>
+          <li>
+            <b><code>mcp_setup, status</code> 가 생겼습니다</b>
+            <span>연결 상태, 설정 파일과 로그 위치, 이용 조건, 연락처를 한 화면에서 봅니다.</span>
+          </li>
+          <li>
+            <b>제어판이 두 탭이 됐습니다</b>
+            <span>자주 쓰는 연결 · 열기 · 업데이트는 첫 탭에, 포트와 자동 종료 같은 설정은 둘째 탭에 있습니다. <code>mcp</code> 로 엽니다.</span>
+          </li>
+          <li>
+            <b>Claude 에게 사용법을 물을 수 있습니다</b>
+            <span>"Stata MCP 사용법 알려 줘" 라고 하거나 <code>/stata-guide</code> 를 치면 <a href="https://mhjung0822.github.io/stata-mcp/guide/">사용법 페이지</a>를 열고 예제 데이터로 같이 해 봅니다. 작업 지침도 여기서 만듭니다.</span>
+          </li>
+          <li>
+            <b>변수 창에서 고른 것을 더 정확히 읽습니다</b>
+            <span>고른 변수 중 지금 데이터에 없는 것은 알려 주고 남은 변수로 진행합니다.</span>
+          </li>
+          <li>
+            <b><code>/stata-setup</code> 이 묻지 않습니다</b>
+            <span>작업 경로와 변수 창을 묻던 것은 작업 지침으로 옮겼습니다. 지침에 적은 사람만 질문을 받고, 번거로우면 그 부분을 지우면 됩니다.</span>
+          </li>
+          <li>
+            <b>새 버전과 공지를 연결할 때 알려 줍니다</b>
+            <span>알릴 것이 있을 때만 연결 정보 아래에 나옵니다. 끄려면 <code>mcp_setup, updatecheck(off)</code>.</span>
+          </li>
+          <li>
+            <b>Stata 화면의 문구가 영어가 됐습니다</b>
+            <span>한글이 깨지거나 링크 밑줄이 어긋나는 환경이 있어 명령 출력은 영어로 통일했습니다.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h4>연결하면 보이는 화면</h4>
+        <div class="results"><pre><span class="c">. mcp_setup</span>
+[Stata-MCP] Connecting .... done
+
+  Server         running · v0.14.1 · http://127.0.0.1:8080
+  Drone          running · v0.14.1 · port 8001
+  MCP endpoint   http://127.0.0.1:8080/mcp
+  Vars page      http://127.0.0.1:8080/vars
+  Push app       http://127.0.0.1:8080/pushes
+  Guide          https://mhjung0822.github.io/stata-mcp/guide/</pre></div>
+      </div>
+
+      <div class="block">
+        <h4>업데이트하는 법</h4>
+        <ol class="steps">
+          <li>Stata 와 Claude 를 모두 종료합니다.</li>
+          <li>Stata MCP 아이콘이 사라졌는지 확인합니다.
+            <small>Windows 는 작업 표시줄 오른쪽 트레이, Mac 은 화면 위 메뉴 막대입니다. 남아 있으면 아이콘을 눌러 Exit Server 를 고릅니다.</small></li>
+          <li>Stata 를 켜고 <code>mcp_setup, update</code> 를 실행합니다.
+            <small><code>mcp_setup</code> 으로 연결하기 전에 실행해야 합니다.</small></li>
+          <li>Stata 를 다시 시작하고 <code>mcp_setup</code> 으로 연결합니다.</li>
+          <li>Claude 를 켭니다.
+            <small>플러그인을 마켓플레이스로 설치했다면 자동으로 올라갑니다. 파일로 올렸다면 새 플러그인 파일을 다시 올립니다.</small></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+  <section class="section" id="notice">
+    <h2>공지</h2>
+    <ul class="notices">
+      <li>
+        <time datetime="2026-11-29">2026-11-29</time>
+        <div>
+          <b>Claude 플러그인은 마켓플레이스로 설치하세요</b>
+          <span>마켓플레이스로 설치하면 새 버전이 나올 때 자동으로 업데이트됩니다. 방법은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md">설치 안내</a>에 있습니다.</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <p class="foot">Stata 에서 이 페이지를 다시 열려면 <code>mcp_setup, status</code> 의 News 줄을 누릅니다. 사용법은 <a href="https://mhjung0822.github.io/stata-mcp/guide/">사용법 페이지</a>에 있습니다.</p>
+</div>
+</body>
+</html>
