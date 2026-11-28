@@ -2,7 +2,7 @@
 
 > **English summary** — Stata MCP is an **AI assistant for Stata**: an MCP (Model Context Protocol) server that connects **Stata** with **Claude** and **ChatGPT**.
 > Ask for an analysis in chat and it runs in your own Stata on the same data — regressions, data management, graphs, do-files; send results you ran yourself back to the AI to interpret and continue.
-> You keep using Stata as usual and bring in the AI only when you need it. Requires Stata 17+ (19 recommended) and Claude Desktop.
+> You keep using Stata as usual and bring in the AI only when you need it. Requires Stata 17+ (19 recommended) and Claude Desktop or the ChatGPT desktop app.
 > Full English docs: [README.en.md](README.en.md) · [USAGE.en.md](USAGE.en.md) · [Demo videos](https://www.youtube.com/@Stata-MCP)
 
 Stata MCP는 Claude·ChatGPT가 **Stata(결과 창·데이터 브라우저·그래프 등)에서 같은 데이터로 함께 작업**하게 해 주는 도구입니다. **분석 명령과 결과를 서로 주고받는** 방식으로, 대화로 분석을 요청하면 내 Stata에서 바로 실행되고, Stata에서 직접 돌린 결과도 AI에 보내 해석과 다음 작업을 이어 갈 수 있습니다. 연결된 상태에서도 Stata는 평소처럼 직접 사용할 수 있고, 필요할 때만 AI의 도움을 받으면 됩니다.
@@ -11,8 +11,29 @@ Stata MCP는 Claude·ChatGPT가 **Stata(결과 창·데이터 브라우저·그�
 
 ▶ [데모 영상 보기 (YouTube 채널)](https://www.youtube.com/@Stata-MCP)
 
-설치는 3단계입니다: **① Stata 측 설치 → ② 서버 기동 → ③ Claude 등록 (확장 + 스킬)**.
-ChatGPT 데스크톱 앱에서도 연결할 수 있습니다 — 6장 참고.
+## 설치 요약
+
+**① Stata 에서 두 줄** (Stata 17 이상)
+
+```stata
+net install stata-mcp, from("https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/release") replace
+```
+
+```stata
+mcp_setup, install
+```
+
+**② Claude 또는 ChatGPT 데스크톱 앱에서 플러그인 설치**
+
+- 플러그인 → **추가** → **마켓플레이스 추가** → `mhjung0822/stata-mcp` 입력 → **Stata MCP** 설치
+
+**③ 새 대화에서 확인**
+
+```
+Stata 버전 알려줘
+```
+
+다음부터는 Stata 를 켜고 `mcp_setup` 한 줄이면 됩니다. 단계별 설명은 아래 1~5장.
 
 설치 후 사용법·문제 해결은 [USAGE.md](USAGE.md) 참고.
 
@@ -23,7 +44,7 @@ ChatGPT 데스크톱 앱에서도 연결할 수 있습니다 — 6장 참고.
 | 항목 | 버전 |
 |------|------|
 | Stata | 17 이상 (19 권장) |
-| Claude Desktop | 최신 — [다운로드](https://claude.ai/download) |
+| Claude Desktop 또는 ChatGPT 데스크톱 앱 | 최신 — [Claude](https://claude.ai/download) · [ChatGPT](https://chatgpt.com/download) |
 
 ---
 
@@ -78,20 +99,32 @@ mcp_setup
 
 ---
 
-## 4. Claude 등록 (Claude Desktop · Claude Code)
+## 4. 플러그인 설치 (Claude · ChatGPT)
+
+쓰는 앱 쪽만 설치하면 됩니다.
 
 > Windows 에서 Claude Desktop 이 켜지지 않는 등 환경 문제는 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) 참고.
 
-### 4-1. 플러그인 설치 (MCP 연결 + 슬래시 명령)
+### 4-1. Claude (Claude Desktop · Claude Code)
 
 Mac·Windows 공용입니다. Claude Desktop 과 Claude Code 탭에서 쓸 수 있습니다. 두 방법 중 하나를 고르세요.
 
 **방법 A — 마켓플레이스 (한 번 등록하면 이후 업데이트 자동)**
 
 1. Claude Desktop 왼쪽 목록에서 **플러그인** 을 누릅니다
-2. 오른쪽 위 **추가** → **마켓플레이스 추가** → GitHub 주소에 `mhjung0822/stata-mcp` 입력
-3. 목록에 나온 **Stata MCP** 를 **설치** → "로컬 MCP 서버" 안내 창에서 **계속**
-4. **추가** → **마켓플레이스 관리** 에서 **자동 업데이트** 를 켜 두면 새 버전이 나올 때 알아서 받습니다
+2. 오른쪽 위 **추가** → **마켓플레이스 추가**
+
+   <img src="images/claude-market-1.png" alt="추가 메뉴의 마켓플레이스 추가" width="640">
+
+3. **저장소에서 추가** 를 누릅니다
+
+   <img src="images/claude-market-2.png" alt="마켓플레이스 추가 - 저장소에서 추가" width="640">
+
+4. URL 에 `mhjung0822/stata-mcp` 를 입력하고, **자동으로 동기화** 가 켜진 채로 **동기화** 를 누릅니다
+
+   <img src="images/claude-market-3.png" alt="URL 입력과 동기화 버튼" width="640">
+
+5. 목록에 나온 **Stata MCP** 를 **설치** → "로컬 MCP 서버" 안내 창에서 **계속**
 
 **방법 B — 파일 업로드** (오프라인·방법 A 가 안 보이는 환경)
 
@@ -123,49 +156,18 @@ Mac·Windows 공용입니다. Claude Desktop 과 Claude Code 탭에서 쓸 수 �
 
 > Stata 에서 3장의 `mcp_setup` 을 실행해 두어야 도구가 동작합니다. 업데이트: 방법 A 는 자동(또는 마켓플레이스 항목의 **업데이트**), 방법 B 는 새 `.plugin` 파일을 같은 방법으로 다시 업로드. 슬래시 명령 목록과 사용법은 [USAGE.md](USAGE.md). Claude Code 탭에서는 이름 앞에 `stata-mcp:` 가 붙습니다 (예: `/stata-mcp:stata-exec`).
 
-### 4-2. 채팅에서도 쓰려면 (선택)
+### 4-2. ChatGPT (Work · Codex)
 
-채팅 화면은 플러그인 대신 확장 프로그램과 스킬 zip 을 씁니다. 설치 방법은 [CHAT.md](CHAT.md). Claude Desktop·Claude Code 만 쓴다면 건너뛰세요.
+ChatGPT 데스크톱 앱의 Work 와 Codex 에서 쓸 수 있습니다. 두 방법 중 하나를 고르세요.
 
----
+**방법 A — 마켓플레이스 (MCP 연결 + 스킬 11종)**
 
-## 5. 연결 테스트
+1. ChatGPT 데스크톱 앱 왼쪽 아래 **프로필**을 클릭 → **설정** → 왼쪽 목록의 **통합 → 플러그인**을 엽니다.
+2. 오른쪽 위 **추가** → **마켓플레이스 추가** → GitHub 주소에 `mhjung0822/stata-mcp` 입력
+3. 목록에 나온 **Stata MCP** 를 **설치**
+4. 새 대화에서 `Stata 버전 알려줘` 를 입력해 버전이 답으로 오면 연결 완료입니다.
 
-Stata 와 Claude Desktop 을 모두 **완전 종료**한 상태에서 시작합니다 — Claude 는
-창만 닫으면 백그라운드에 남으므로, Windows 는 트레이 아이콘 우클릭 → **Quit**,
-Mac 은 **⌘Q** 로 종료하세요. 이후 순서대로:
-
-```
-1. Stata 실행 → mcp_setup
-2. Claude Desktop 실행
-```
-
-순서는 바뀌어도 됩니다.
-
-이후 Claude Desktop 대화(또는 Claude Code 탭)에서 둘 중 하나를 입력합니다:
-
-```
-Stata 버전 알려줘
-```
-
-```
-/stata-setup
-```
-
-버전·에디션(예: StataNow/MP 19.5)이 답으로 오면 설치 완료입니다. `/stata-setup` 은 환경·작업 폴더 확인까지 한 번에 합니다 (Claude Code 탭에서는 `/stata-mcp:stata-setup`).
-
-안 되면 순서대로 확인하세요:
-
-1. Stata 결과창 — `mcp_setup` 출력에 `Ready for commands` 가 있는지 (없으면 3장 서버 기동)
-2. 왼쪽 목록 **플러그인** — **Stata MCP** 가 켜져 있는지 (채팅은 설정 → 확장 프로그램). 켜져 있는데 안 되면 Claude Desktop 완전 종료 후 재실행
-
-사용법 전반은 [USAGE.md](USAGE.md) 참고 — 시작 순서, 제어판, push 알림, 도움말 조회, 문제 해결. 드문 환경 이슈는 [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
-
----
-
-## 6. ChatGPT 데스크톱 앱에서 연결 (선택)
-
-Claude 대신 ChatGPT 데스크톱 앱에서도 같은 Stata 에 연결할 수 있습니다. 확장 파일은 필요 없고, 주소만 등록하면 됩니다.
+**방법 B — 주소만 등록 (MCP 연결만)**
 
 1. ChatGPT 데스크톱 앱 왼쪽 아래 **프로필**을 클릭 → **설정** → 왼쪽 목록의 **통합 → 플러그인**을 엽니다.
 
@@ -185,7 +187,46 @@ Claude 대신 ChatGPT 데스크톱 앱에서도 같은 Stata 에 연결할 수 �
 
 4. 새 대화에서 `Stata 버전 알려줘` 를 입력해 버전이 답으로 오면 연결 완료입니다.
 
-> 화면은 Mac 기준입니다. 3장의 `mcp_setup` 으로 서버를 먼저 띄워 두어야 도구가 동작합니다. 포트를 바꿨다면(2장 참고) URL 의 `8080` 을 바꾼 포트로 입력하세요. 4-2장의 스킬 묶음은 Claude 용입니다.
+> 화면은 Mac 기준입니다. 3장의 `mcp_setup` 으로 서버를 먼저 띄워 두어야 도구가 동작합니다. 포트를 바꿨다면(2장 참고) 방법 B 로 등록하고 URL 의 `8080` 을 바꾼 포트로 입력하세요. 두 방법을 함께 쓰지 마세요.
+
+### 4-3. Claude 채팅에서도 쓰려면 (선택)
+
+채팅 화면은 플러그인 대신 확장 프로그램과 스킬 zip 을 씁니다. 설치 방법은 [CHAT.md](CHAT.md). Claude Desktop·Claude Code 만 쓴다면 건너뛰세요.
+
+---
+
+## 5. 연결 테스트
+
+Stata 와 Claude Desktop 을 모두 **완전 종료**한 상태에서 시작합니다 — Claude 는
+창만 닫으면 백그라운드에 남으므로, Windows 는 트레이 아이콘 우클릭 → **Quit**,
+Mac 은 **⌘Q** 로 종료하세요. 이후 순서대로:
+
+```
+1. Stata 실행 → mcp_setup
+2. Claude Desktop 실행
+```
+
+순서는 바뀌어도 됩니다.
+
+이후 Claude Desktop 대화(또는 Claude Code 탭)나 ChatGPT 새 대화에서 둘 중 하나를 입력합니다:
+
+```
+Stata 버전 알려줘
+```
+
+```
+/stata-setup
+```
+
+버전·에디션(예: StataNow/MP 19.5)이 답으로 오면 설치 완료입니다. `/stata-setup` 은 환경·작업 폴더 확인까지 한 번에 합니다 (Claude Code 탭에서는 `/stata-mcp:stata-setup`).
+
+안 되면 순서대로 확인하세요:
+
+1. Stata 결과창 — `mcp_setup` 출력에 `Ready for commands` 가 있는지 (없으면 3장 서버 기동)
+2. Claude: 왼쪽 목록 **플러그인** — **Stata MCP** 가 켜져 있는지 (채팅은 설정 → 확장 프로그램). 켜져 있는데 안 되면 Claude Desktop 완전 종료 후 재실행
+3. ChatGPT: 설정 → **통합 → 플러그인** 에 **Stata MCP** 가 설치돼 있는지
+
+사용법 전반은 [USAGE.md](USAGE.md) 참고 — 시작 순서, 제어판, push 알림, 도움말 조회, 문제 해결. 드문 환경 이슈는 [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ---
 

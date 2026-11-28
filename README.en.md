@@ -8,8 +8,29 @@ Stata MCP lets Claude and ChatGPT **work with you in Stata (Results window, Data
 
 ▶ [Watch the demos (YouTube channel)](https://www.youtube.com/@Stata-MCP)
 
-Installation is three steps: **① Stata-side install → ② Start the server → ③ Register in Claude (extension + skills)**.
-You can also connect from the ChatGPT desktop app — see section 6.
+## Quick install
+
+**① Two lines in Stata** (Stata 17+)
+
+```stata
+net install stata-mcp, from("https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/release") replace
+```
+
+```stata
+mcp_setup, install
+```
+
+**② Install the plugin in the Claude or ChatGPT desktop app**
+
+- Plugins → **Add** → **Add marketplace** → enter `mhjung0822/stata-mcp` → install **Stata MCP**
+
+**③ Check in a new chat**
+
+```
+What Stata version am I running?
+```
+
+From then on, start Stata and run `mcp_setup`. Step-by-step details are in sections 1–5 below.
 
 For usage and troubleshooting after install see [USAGE.en.md](USAGE.en.md).
 
@@ -20,7 +41,7 @@ For usage and troubleshooting after install see [USAGE.en.md](USAGE.en.md).
 | Item | Version |
 |------|------|
 | Stata | 17+ (19 recommended) |
-| Claude Desktop | latest — [download](https://claude.ai/download) |
+| Claude Desktop or the ChatGPT desktop app | latest — [Claude](https://claude.ai/download) · [ChatGPT](https://chatgpt.com/download) |
 
 ---
 
@@ -75,20 +96,32 @@ Connects this Stata to Claude. Run this one line each time you start Stata (on f
 
 ---
 
-## 4. Register in Claude (Claude Desktop · Claude Code)
+## 4. Install the plugin (Claude · ChatGPT)
+
+Install it only for the app you use.
 
 > For environment issues such as Claude Desktop not activating on Windows, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md) (Korean).
 
-### 4-1. Install the plugin (MCP connection + slash commands)
+### 4-1. Claude (Claude Desktop · Claude Code)
 
 One package for both Mac and Windows. It works in Claude Desktop and in the Claude Code tab. Pick one of the two methods.
 
 **Method A — marketplace (register once, updates arrive by themselves)**
 
 1. In Claude Desktop, click **Plugins** in the left sidebar
-2. Click **Add** at the top right → **Add marketplace** → enter the GitHub address `mhjung0822/stata-mcp`
-3. **Install** the **Stata MCP** entry that appears → click **Continue** in the "local MCP server" dialog
-4. Under **Add** → **Manage marketplaces**, turn on **Auto-update** so new versions arrive on their own
+2. Click **Add** at the top right → **Add marketplace**
+
+   <img src="images/claude-market-1.png" alt="Add marketplace in the Add menu" width="640">
+
+3. Click **Add from repository**
+
+   <img src="images/claude-market-2.png" alt="Add marketplace - Add from repository" width="640">
+
+4. Enter `mhjung0822/stata-mcp` in the URL field, leave **Sync automatically** on, and click **Sync**
+
+   <img src="images/claude-market-3.png" alt="URL field and the Sync button" width="640">
+
+5. **Install** the **Stata MCP** entry that appears → click **Continue** in the "local MCP server" dialog
 
 **Method B — upload the file** (offline, or when method A is not offered)
 
@@ -120,49 +153,18 @@ One package for both Mac and Windows. It works in Claude Desktop and in the Clau
 
 > Screenshots are from the Korean UI; button positions are the same. Run `mcp_setup` (step 3) in Stata for the tools to work. Updates: method A is automatic (or **Update** on the marketplace entry); for method B upload the new `.plugin` file the same way. See [USAGE.en.md](USAGE.en.md) for the slash commands. In the Claude Code tab they carry the `stata-mcp:` prefix (e.g. `/stata-mcp:stata-exec`). The plugin ships the Korean skill texts; the English skill pack is in [CHAT.en.md](CHAT.en.md).
 
-### 4-2. Also use it in chat (optional)
+### 4-2. ChatGPT (Work · Codex)
 
-The chat surface uses the extension and the skill zip instead of the plugin — see [CHAT.en.md](CHAT.en.md). Skip this if you only use Claude Desktop or Claude Code.
+It works in Work and Codex in the ChatGPT desktop app. Pick one of the two methods.
 
----
+**Method A — marketplace (MCP connection + 11 skills)**
 
-## 5. Connection test
+1. In the ChatGPT desktop app, click your **profile** at the bottom left → **Settings** → open **Integrations → Plugins** in the left list.
+2. Click **Add** at the top right → **Add marketplace** → enter the GitHub address `mhjung0822/stata-mcp`
+3. **Install** the **Stata MCP** entry that appears
+4. In a new chat, type `What Stata version am I running?` — if the version comes back, you are connected.
 
-Start with both Stata and Claude Desktop **fully quit** — closing the Claude window
-leaves it running in the background, so quit via the tray icon → **Quit** on Windows,
-or **⌘Q** on Mac. Then start them in this order:
-
-```
-1. Start Stata → run mcp_setup
-2. Start Claude Desktop
-```
-
-Either order works.
-
-Then, in a Claude Desktop conversation (or the Claude Code tab), type either of these:
-
-```
-What Stata version am I running?
-```
-
-```
-/stata-setup
-```
-
-If the version and edition come back (e.g. StataNow/MP 19.5), the installation is complete. `/stata-setup` also checks the environment and working folder in one go (in the Claude Code tab: `/stata-mcp:stata-setup`).
-
-If not, check in order:
-
-1. Stata Results window — does the `mcp_setup` output say `Ready for commands`? (if not, see step 3, Start the server)
-2. **Plugins** in the left sidebar — is **Stata MCP** switched on? (for chat: Settings → Extensions). If it is on but nothing works, fully quit and relaunch Claude Desktop
-
-For everyday usage see [USAGE.en.md](USAGE.en.md) — startup order, control panel, push notifications, help lookup, troubleshooting. Rare environment issues: [TROUBLESHOOTING.md](TROUBLESHOOTING.md) (Korean).
-
----
-
-## 6. Connect from the ChatGPT desktop app (optional)
-
-Instead of Claude, you can connect the ChatGPT desktop app to the same Stata. No extension file is needed — you only register an address.
+**Method B — register the address only (MCP connection only)**
 
 1. In the ChatGPT desktop app, click your **profile** at the bottom left → **Settings** → open **Integrations → Plugins** in the left list.
 
@@ -182,7 +184,46 @@ Instead of Claude, you can connect the ChatGPT desktop app to the same Stata. No
 
 4. In a new chat, type `What Stata version am I running?` — if the version comes back, you are connected.
 
-> Screenshots are from the Korean UI on Mac; button positions are the same. The server from step 3 (`mcp_setup`) must be running for the tools to work. If you changed the port (see section 2), use that port instead of `8080` in the URL. The skill pack in 4-2 is for Claude.
+> Screenshots are from the Korean UI on Mac; button positions are the same. The server from step 3 (`mcp_setup`) must be running for the tools to work. If you changed the port (see section 2), use method B and enter that port instead of `8080` in the URL. Do not use both methods together. The plugin ships the Korean skill texts.
+
+### 4-3. Also use it in Claude chat (optional)
+
+The chat surface uses the extension and the skill zip instead of the plugin — see [CHAT.en.md](CHAT.en.md). Skip this if you only use Claude Desktop or Claude Code.
+
+---
+
+## 5. Connection test
+
+Start with both Stata and Claude Desktop **fully quit** — closing the Claude window
+leaves it running in the background, so quit via the tray icon → **Quit** on Windows,
+or **⌘Q** on Mac. Then start them in this order:
+
+```
+1. Start Stata → run mcp_setup
+2. Start Claude Desktop
+```
+
+Either order works.
+
+Then, in a Claude Desktop conversation (or the Claude Code tab) or a new ChatGPT chat, type either of these:
+
+```
+What Stata version am I running?
+```
+
+```
+/stata-setup
+```
+
+If the version and edition come back (e.g. StataNow/MP 19.5), the installation is complete. `/stata-setup` also checks the environment and working folder in one go (in the Claude Code tab: `/stata-mcp:stata-setup`).
+
+If not, check in order:
+
+1. Stata Results window — does the `mcp_setup` output say `Ready for commands`? (if not, see step 3, Start the server)
+2. Claude: **Plugins** in the left sidebar — is **Stata MCP** switched on? (for chat: Settings → Extensions). If it is on but nothing works, fully quit and relaunch Claude Desktop
+3. ChatGPT: Settings → **Integrations → Plugins** — is **Stata MCP** installed?
+
+For everyday usage see [USAGE.en.md](USAGE.en.md) — startup order, control panel, push notifications, help lookup, troubleshooting. Rare environment issues: [TROUBLESHOOTING.md](TROUBLESHOOTING.md) (Korean).
 
 ---
 
