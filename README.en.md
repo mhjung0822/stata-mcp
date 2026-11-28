@@ -37,34 +37,12 @@ From then on, start Stata and run `mcp_setup`.
 
 ---
 
-## Update
-
-Start Stata fresh and run this before connecting:
-
-```stata
-mcp_setup, update
-```
-
-- When it finishes, restart Stata again and connect with `mcp_setup`
-
----
-
-## If it does not work
-
-1. Stata Results window — does the `mcp_setup` output say `Ready for commands`?
-2. The app's Plugins screen — is Stata MCP installed and switched on?
-3. Fully quit the app and relaunch it (tray icon → **Quit** on Windows, **⌘Q** on Mac)
-
-Still stuck? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) (Korean).
-
----
-
 ## Documents
 
 - [INSTALL.en.md](INSTALL.en.md) — plugin install with screenshots
-- [USAGE.en.md](USAGE.en.md) — usage · control panel · settings
+- [USAGE.en.md](USAGE.en.md) — usage · updating · control panel · settings
 - [CHAT.en.md](CHAT.en.md) — using it in Claude chat
-- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — troubleshooting (Korean)
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — when it does not connect · troubleshooting (Korean)
 
 ---
 

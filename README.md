@@ -40,34 +40,12 @@ Stata 버전 알려줘
 
 ---
 
-## 업데이트
-
-Stata 를 새로 켠 뒤, 연결하기 전에:
-
-```stata
-mcp_setup, update
-```
-
-- 끝나면 Stata 를 다시 재시작한 뒤 `mcp_setup` 으로 연결합니다
-
----
-
-## 안 될 때
-
-1. Stata 결과 창 — `mcp_setup` 출력에 `Ready for commands` 가 있는지
-2. 앱의 플러그인 화면 — Stata MCP 가 설치되어 켜져 있는지
-3. 앱을 완전히 종료한 뒤 다시 실행 (Windows 는 트레이 아이콘 → **Quit**, Mac 은 **⌘Q**)
-
-그래도 안 되면 [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
-
----
-
 ## 문서
 
 - [INSTALL.md](INSTALL.md) — 그림으로 보는 플러그인 설치
-- [USAGE.md](USAGE.md) — 사용법 · 제어판 · 설정
+- [USAGE.md](USAGE.md) — 사용법 · 업데이트 · 제어판 · 설정
 - [CHAT.md](CHAT.md) — Claude 채팅 화면에서 쓰기
-- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — 문제 해결
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — 연결이 안 될 때 · 문제 해결
 
 ---
 
