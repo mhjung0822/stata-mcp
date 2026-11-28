@@ -44,7 +44,7 @@ Works in Claude Desktop and the Claude Code tab. **Installed from the marketplac
 
 ## 2. ChatGPT (Work · Codex) — marketplace
 
-Works in Work and Codex in the ChatGPT desktop app.
+Works in Work and Codex in the ChatGPT desktop app. **Installed from the marketplace, the MCP connection and the skills (slash commands) are registered together.**
 
 1. Open **Customize → Plugins** in the left menu, then click **Add** at the top right → **Add marketplace**
 
@@ -98,7 +98,7 @@ For offline use, or when the marketplace is not offered. Do not use this if you 
 
 ### 3-2. ChatGPT — register the address only
 
-This gives the MCP connection only (no skills). Use it also if you changed the port.
+Entering only the address gives **the MCP connection only. The skills (slash commands) are not registered automatically — you have to register them separately.** To get the skills in one go, install from the marketplace (section 2). Use this method if you changed the port.
 
 1. In the ChatGPT desktop app, click your **profile** at the bottom left → **Settings** → open **Integrations → Plugins** in the left list.
 
