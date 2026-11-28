@@ -17,9 +17,6 @@ Stata MCP는 Claude·ChatGPT가 **Stata(결과 창·데이터 브라우저·그�
 
 ```stata
 net install stata-mcp, from("https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/release") replace
-```
-
-```stata
 mcp_setup, install
 ```
 

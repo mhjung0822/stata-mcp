@@ -14,9 +14,6 @@ Stata MCP lets Claude and ChatGPT **work with you in Stata (Results window, Data
 
 ```stata
 net install stata-mcp, from("https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/release") replace
-```
-
-```stata
 mcp_setup, install
 ```
 
