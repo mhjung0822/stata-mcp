@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Stata MCP 사용 설문</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html { color-scheme: light; }
+body { margin: 0; font-size: 14px; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* 배치: 한 줄 폭의 양식. 문항을 위에서 아래로, 맨 아래에 보내기와 "보내는 내용" 미리보기. 사용법 페이지와 같은 색을 쓴다. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --sunken: #e9edf2;
+  --ink: #17212d;
+  --muted: #5b6878;
+  --line: #d5dbe3;
+  --accent: #1a476f;
+  --accent-soft: #dfe9f3;
+  --on-accent: #ffffff;
+  --ok: #1d6b45;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+    --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25; --ok: #7fd0a4; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+  --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25; --ok: #7fd0a4; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+.wrap {
+  max-width: 680px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.top { display: flex; flex-direction: column; gap: 6px; }
+.top p { color: var(--muted); }
+.draft { align-self: flex-start; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 1px 8px; }
+.keep { font-size: 13px; background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; }
+.keep b { font-weight: 600; }
+
+form { display: flex; flex-direction: column; gap: 14px; }
+fieldset { margin: 0; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+legend { float: left; width: 100%; padding: 0; font-size: 15.5px; font-weight: 600; }
+legend small { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+legend + * { clear: both; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opt span { display: block; border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font-size: 14px; background: var(--surface); }
+.opt input:hover + span { border-color: var(--accent); }
+.opt input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 84px; resize: vertical; width: 100%; box-sizing: border-box; }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.count { font-size: 12px; color: var(--muted); align-self: flex-end; font-variant-numeric: tabular-nums; }
+
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+button.go { font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
+button.go:disabled { opacity: 0.45; cursor: default; }
+button.go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.state { font-size: 13.5px; color: var(--muted); }
+.state.ok { color: var(--ok); font-weight: 500; }
+
+.payload { display: flex; flex-direction: column; gap: 6px; }
+.payload h2 { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.box { border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; background: var(--surface); }
+.box pre { margin: 0; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; white-space: pre; }
+
+@media (max-width: 480px) { h1 { font-size: 22px; } fieldset { padding: 14px 14px 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="draft">시험용 화면 · 문항은 초안 · 아직 응답을 보내지 않습니다</span>
+    <h1>Stata MCP 사용 설문</h1>
+    <p>다음 버전을 정하는 데 씁니다. 2분이면 됩니다. 모든 문항은 건너뛰어도 됩니다.</p>
+  </header>
+
+  <p class="keep"><b>저장하는 것은 아래 응답과 받은 날짜뿐입니다.</b> 이름, 이메일, 접속 주소는 받지도 저장하지도 않습니다.</p>
+
+  <form id="survey" novalidate>
+    <fieldset>
+      <legend>어디에서 쓰시나요? <small>여러 개 선택</small></legend>
+      <div class="opts" data-key="where" data-multi="1"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Stata 를 돌리는 컴퓨터는?</legend>
+      <div class="opts" data-key="os"></div>
+    </fieldset>
+    <fieldset>
+      <legend>얼마나 자주 쓰시나요?</legend>
+      <div class="opts" data-key="freq"></div>
+    </fieldset>
+    <fieldset>
+      <legend>자주 쓰는 기능은? <small>여러 개 선택</small></legend>
+      <div class="opts" data-key="features" data-multi="1"></div>
+    </fieldset>
+    <fieldset>
+      <legend>설치는 어땠나요?</legend>
+      <div class="opts" data-key="install"></div>
+    </fieldset>
+    <fieldset>
+      <legend><label for="q-pain">쓰면서 가장 불편했던 점은?</label></legend>
+      <textarea id="q-pain" data-key="pain" maxlength="500" placeholder="예: 결과가 나올 때까지 오래 걸립니다"></textarea>
+      <span class="count" id="c-pain">0 / 500</span>
+    </fieldset>
+    <fieldset>
+      <legend><label for="q-wish">있으면 좋겠다 싶은 기능은?</label></legend>
+      <textarea id="q-wish" data-key="wish" maxlength="500" placeholder="예: 결과표를 한글 문서로 바로 내보내기"></textarea>
+      <span class="count" id="c-wish">0 / 500</span>
+    </fieldset>
+    <fieldset>
+      <legend>주로 어떤 분야의 분석을 하시나요?</legend>
+      <div class="opts" data-key="field"></div>
+    </fieldset>
+
+    <div class="send">
+      <button class="go" id="go" type="submit" disabled>보내기</button>
+      <span class="state" id="state">하나 이상 답하면 보낼 수 있습니다</span>
+    </div>
+  </form>
+
+  <section class="payload">
+    <h2>보내는 내용 — 이것이 그대로 저장됩니다</h2>
+    <div class="box"><pre id="preview">{}</pre></div>
+  </section>
+</div>
+
+<script>
+var SURVEY_ID = "2026-12";
+var OPTIONS = {
+  where:    ["Claude Code", "Claude Desktop (코워크)", "Claude 채팅", "ChatGPT", "잘 모르겠음"],
+  os:       ["Windows", "Mac"],
+  freq:     ["거의 매일", "일주일에 한두 번", "가끔", "설치만 해 봄"],
+  features: ["말로 분석 시키기", "변수 창", "Stata 에서 결과 보내기 (push)", "오래 걸리는 작업 돌려 두기", "워크플로", "도움말·문법 확인", "그래프 저장"],
+  install:  ["쉬웠다", "조금 헤맸다", "많이 어려웠다", "다른 사람이 해 줬다"],
+  field:    ["사회과학", "경제·경영", "보건·의료", "교육", "공공·정책", "그 밖"]
+};
+
+function buildOptions() {
+  Array.prototype.forEach.call(document.querySelectorAll(".opts"), function (box) {
+    var key = box.dataset.key, multi = box.dataset.multi === "1";
+    OPTIONS[key].forEach(function (text, i) {
+      var label = document.createElement("label");
+      label.className = "opt";
+      var input = document.createElement("input");
+      input.type = multi ? "checkbox" : "radio";
+      input.name = key;
+      input.value = text;
+      input.id = "q-" + key + "-" + i;
+      var span = document.createElement("span");
+      span.textContent = text;
+      label.appendChild(input);
+      label.appendChild(span);
+      box.appendChild(label);
+    });
+  });
+}
+
+function collect() {
+  var answers = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".opts"), function (box) {
+    var key = box.dataset.key;
+    var picked = Array.prototype.map.call(box.querySelectorAll("input:checked"), function (i) { return i.value; });
+    if (!picked.length) return;
+    answers[key] = box.dataset.multi === "1" ? picked : picked[0];
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("textarea"), function (t) {
+    var v = t.value.trim();
+    if (v) answers[t.dataset.key] = v;
+  });
+  return answers;
+}
+
+var sent = false;
+function refresh() {
+  var answers = collect();
+  var empty = Object.keys(answers).length === 0;
+  document.getElementById("preview").textContent = JSON.stringify({ survey: SURVEY_ID, answers: answers }, null, 2);
+  ["pain", "wish"].forEach(function (k) {
+    document.getElementById("c-" + k).textContent = document.getElementById("q-" + k).value.length + " / 500";
+  });
+  if (sent) return;
+  document.getElementById("go").disabled = empty;
+  document.getElementById("state").textContent = empty ? "하나 이상 답하면 보낼 수 있습니다" : "";
+}
+
+buildOptions();
+var form = document.getElementById("survey");
+form.addEventListener("input", refresh);
+form.addEventListener("change", refresh);
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (sent || Object.keys(collect()).length === 0) return;
+  sent = true;
+  document.getElementById("go").disabled = true;
+  var s = document.getElementById("state");
+  s.className = "state ok";
+  s.textContent = "시험용 화면이라 보내지 않았습니다. 설문이 열리면 아래 내용이 한 번 전송됩니다.";
+});
+refresh();
+</script>
+</body>
+</html>

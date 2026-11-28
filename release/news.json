@@ -10,8 +10,19 @@
     {
       "id": "marketplace",
       "title": "설치 안내",
-      "lines": ["Claude 플러그인은 마켓플레이스로 설치하면 자동으로 업데이트됩니다"],
+      "lines": [
+        "Claude 플러그인은 마켓플레이스로 설치하면 자동으로 업데이트됩니다"
+      ],
       "url": "https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md"
+    },
+    {
+      "id": "survey-test",
+      "title": "설문 안내",
+      "lines": [
+        "사용 경험을 묻는 짧은 설문에 참여해 주세요 (시험)"
+      ],
+      "url": "https://mhjung0822.github.io/stata-mcp/survey/",
+      "until": "2026-12-06"
     }
   ]
 }
