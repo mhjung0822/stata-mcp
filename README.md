@@ -103,30 +103,45 @@ mcp_setup
 
 쓰는 앱 쪽만 설치하면 됩니다.
 
-> Windows 에서 Claude Desktop 이 켜지지 않는 등 환경 문제는 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) 참고.
+### 4-1. 마켓플레이스로 설치 (Claude · ChatGPT 공통)
 
-### 4-1. Claude (Claude Desktop · Claude Code)
+Claude 는 Claude Desktop 과 Claude Code 탭에서, ChatGPT 는 데스크톱 앱의 Work 와 Codex 에서 쓸 수 있습니다. 순서는 두 앱이 같습니다.
 
-Mac·Windows 공용입니다. Claude Desktop 과 Claude Code 탭에서 쓸 수 있습니다. 두 방법 중 하나를 고르세요.
-
-**방법 A — 마켓플레이스 (한 번 등록하면 이후 업데이트 자동)**
-
-1. Claude Desktop 왼쪽 목록에서 **플러그인** 을 누릅니다
+1. 플러그인 화면을 엽니다
 2. 오른쪽 위 **추가** → **마켓플레이스 추가**
+3. `mhjung0822/stata-mcp` 를 입력하고 추가합니다
+4. 목록에 나온 플러그인을 설치합니다
 
-   <img src="images/claude-market-1.png" alt="추가 메뉴의 마켓플레이스 추가" width="640">
+| | Claude | ChatGPT (Work · Codex) |
+|---|---|---|
+| 1. 플러그인 화면 | 왼쪽 목록 **플러그인** | 왼쪽 메뉴 **맞춤 설정 → 플러그인** |
+| 3. 주소 입력 | **저장소에서 추가** → URL 에 입력 → **동기화** | **출처** 에 입력 → **마켓플레이스 추가** (다른 칸은 비워 둡니다) |
+| 4. 설치 | **Stata MCP** 를 **설치** → "로컬 MCP 서버" 안내 창에서 **계속** | **개인용** 탭의 **stata-mcp-chatgpt** 옆 **+**(추가) 버튼 |
 
-3. **저장소에서 추가** 를 누릅니다
+**2. 추가 → 마켓플레이스 추가**
 
-   <img src="images/claude-market-2.png" alt="마켓플레이스 추가 - 저장소에서 추가" width="640">
+<table>
+<tr><th>Claude</th><th>ChatGPT</th></tr>
+<tr><td><img src="images/claude-market-1.png" alt="Claude - 추가 메뉴의 마켓플레이스 추가" width="420"></td><td><img src="images/chatgpt-market-1.png" alt="ChatGPT - 추가 메뉴의 마켓플레이스 추가" width="420"></td></tr>
+</table>
 
-4. URL 에 `mhjung0822/stata-mcp` 를 입력하고, **자동으로 동기화** 가 켜진 채로 **동기화** 를 누릅니다
+**3. 주소 입력**
 
-   <img src="images/claude-market-3.png" alt="URL 입력과 동기화 버튼" width="640">
+<table>
+<tr><th>Claude</th><th>ChatGPT</th></tr>
+<tr><td><img src="images/claude-market-2.png" alt="Claude - URL 입력과 동기화 버튼" width="420"></td><td><img src="images/chatgpt-market-2.png" alt="ChatGPT - 출처 입력과 마켓플레이스 추가 버튼" width="420"></td></tr>
+</table>
 
-5. 목록에 나온 **Stata MCP** 를 **설치** → "로컬 MCP 서버" 안내 창에서 **계속**
+**4. 설치** (ChatGPT 는 **+** 버튼을 눌러야 설치됩니다)
 
-**방법 B — 파일 업로드** (오프라인·방법 A 가 안 보이는 환경)
+<img src="images/chatgpt-market-3.png" alt="ChatGPT - 개인용 탭의 stata-mcp-chatgpt 와 + 버튼" width="640">
+
+> Stata 에서 3장의 `mcp_setup` 을 실행해 두어야 도구가 동작합니다. Claude 는 **자동으로 동기화** 를 켜 두면 새 버전을 알아서 받습니다. 슬래시 명령 목록과 사용법은 [USAGE.md](USAGE.md). Claude Code 탭에서는 이름 앞에 `stata-mcp:` 가 붙습니다 (예: `/stata-mcp:stata-exec`).
+
+### 4-2. 다른 방법
+
+<details>
+<summary><b>Claude — 파일 업로드</b> (오프라인·마켓플레이스가 안 보이는 환경)</summary>
 
 1. [`stata-mcp.plugin` 다운로드](https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/claude-plugins/stata-mcp.plugin)
 
@@ -154,20 +169,12 @@ Mac·Windows 공용입니다. Claude Desktop 과 Claude Code 탭에서 쓸 수 �
 
    <img src="images/claude-plugin-7.png" alt="설치 완료 - Stata MCP 플러그인 화면" width="640">
 
-> Stata 에서 3장의 `mcp_setup` 을 실행해 두어야 도구가 동작합니다. 업데이트: 방법 A 는 자동(또는 마켓플레이스 항목의 **업데이트**), 방법 B 는 새 `.plugin` 파일을 같은 방법으로 다시 업로드. 슬래시 명령 목록과 사용법은 [USAGE.md](USAGE.md). Claude Code 탭에서는 이름 앞에 `stata-mcp:` 가 붙습니다 (예: `/stata-mcp:stata-exec`).
+> 업데이트는 새 `.plugin` 파일을 같은 방법으로 다시 업로드합니다.
 
-### 4-2. ChatGPT (Work · Codex)
+</details>
 
-ChatGPT 데스크톱 앱의 Work 와 Codex 에서 쓸 수 있습니다. 두 방법 중 하나를 고르세요.
-
-**방법 A — 마켓플레이스 (MCP 연결 + 스킬 11종)**
-
-1. ChatGPT 데스크톱 앱 왼쪽 아래 **프로필**을 클릭 → **설정** → 왼쪽 목록의 **통합 → 플러그인**을 엽니다.
-2. 오른쪽 위 **추가** → **마켓플레이스 추가** → GitHub 주소에 `mhjung0822/stata-mcp` 입력
-3. 목록에 나온 **Stata MCP** 를 **설치**
-4. 새 대화에서 `Stata 버전 알려줘` 를 입력해 버전이 답으로 오면 연결 완료입니다.
-
-**방법 B — 주소만 등록 (MCP 연결만)**
+<details>
+<summary><b>ChatGPT — 주소만 등록</b> (MCP 연결만 · 포트를 바꾼 경우)</summary>
 
 1. ChatGPT 데스크톱 앱 왼쪽 아래 **프로필**을 클릭 → **설정** → 왼쪽 목록의 **통합 → 플러그인**을 엽니다.
 
@@ -187,7 +194,9 @@ ChatGPT 데스크톱 앱의 Work 와 Codex 에서 쓸 수 있습니다. 두 방�
 
 4. 새 대화에서 `Stata 버전 알려줘` 를 입력해 버전이 답으로 오면 연결 완료입니다.
 
-> 화면은 Mac 기준입니다. 3장의 `mcp_setup` 으로 서버를 먼저 띄워 두어야 도구가 동작합니다. 포트를 바꿨다면(2장 참고) 방법 B 로 등록하고 URL 의 `8080` 을 바꾼 포트로 입력하세요. 두 방법을 함께 쓰지 마세요.
+> 화면은 Mac 기준입니다. 포트를 바꿨다면(2장 참고) URL 의 `8080` 을 바꾼 포트로 입력하세요. 마켓플레이스 설치와 함께 쓰지 마세요.
+
+</details>
 
 ### 4-3. Claude 채팅에서도 쓰려면 (선택)
 
@@ -224,7 +233,7 @@ Stata 버전 알려줘
 
 1. Stata 결과창 — `mcp_setup` 출력에 `Ready for commands` 가 있는지 (없으면 3장 서버 기동)
 2. Claude: 왼쪽 목록 **플러그인** — **Stata MCP** 가 켜져 있는지 (채팅은 설정 → 확장 프로그램). 켜져 있는데 안 되면 Claude Desktop 완전 종료 후 재실행
-3. ChatGPT: 설정 → **통합 → 플러그인** 에 **Stata MCP** 가 설치돼 있는지
+3. ChatGPT: **맞춤 설정 → 플러그인** 의 설치됨 목록에 **stata-mcp-chatgpt** 가 있는지
 
 사용법 전반은 [USAGE.md](USAGE.md) 참고 — 시작 순서, 제어판, push 알림, 도움말 조회, 문제 해결. 드문 환경 이슈는 [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
