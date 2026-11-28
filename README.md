@@ -39,11 +39,17 @@ mhjung0822/stata-mcp
 - 마켓플레이스와 파일(`stata-mcp.plugin`) 설치는 **둘 중 한 가지 방법으로만** 하세요. 전에 파일로 설치했다면 기존 Stata MCP 플러그인을 먼저 제거한 뒤 마켓플레이스로 설치합니다
 - 화면 그림과 다른 설치 방법은 [INSTALL.md](INSTALL.md)
 
-**③ 새 대화에서 확인**
+**③ 새 대화에서 확인** (둘 중 하나)
 
 ```
 Stata 버전 알려줘
 ```
+
+```
+/stata-setup
+```
+
+- `/stata-setup` 은 환경·작업 폴더 확인까지 한 번에 합니다 (Claude Code 탭에서는 `/stata-mcp:stata-setup`)
 
 다음부터는 Stata 를 켜고 `mcp_setup` 한 줄이면 됩니다.
 

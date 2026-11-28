@@ -36,11 +36,17 @@ mhjung0822/stata-mcp
 - Use **only one** of the two: the marketplace or the file (`stata-mcp.plugin`). If you installed from the file before, remove the existing Stata MCP plugin first, then install from the marketplace
 - Screenshots and other install methods: [INSTALL.en.md](INSTALL.en.md)
 
-**③ Check in a new chat**
+**③ Check in a new chat** (either one)
 
 ```
 What Stata version am I running?
 ```
+
+```
+/stata-setup
+```
+
+- `/stata-setup` also checks the environment and working folder in one go (in the Claude Code tab: `/stata-mcp:stata-setup`)
 
 From then on, start Stata and run `mcp_setup`.
 
