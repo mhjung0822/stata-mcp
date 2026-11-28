@@ -22,9 +22,21 @@ mcp_setup, install
 
 **② Install the plugin in the Claude or ChatGPT desktop app**
 
-- Plugins → **Add** → **Add marketplace** → enter `mhjung0822/stata-mcp` → install **Stata MCP**
+Marketplace address:
+
+```
+mhjung0822/stata-mcp
+```
+
+| | Claude | ChatGPT (Work · Codex) |
+|---|---|---|
+| 1. Plugins screen | **Plugins** in the left sidebar | **Customize → Plugins** in the left menu |
+| 2. Add marketplace | **Add** → **Add marketplace** → **Add from repository** | **Add** → **Add marketplace** |
+| 3. Enter the address | enter **`mhjung0822/stata-mcp`** in URL → **Sync** | enter **`mhjung0822/stata-mcp`** in **Source** → **Add marketplace** |
+| 4. Install | **Install** **Stata MCP** → **Continue** | the **+** (add) button next to **stata-mcp-chatgpt** on the **Personal** tab |
+
 - **Installed from the marketplace, it updates automatically when a new version is out**
-- If you installed from the file (`stata-mcp.plugin`) before, remove the existing Stata MCP plugin first, then install from the marketplace
+- Use **only one** of the two: the marketplace or the file (`stata-mcp.plugin`). If you installed from the file before, remove the existing Stata MCP plugin first, then install from the marketplace
 - Screenshots and other install methods: [INSTALL.en.md](INSTALL.en.md)
 
 **③ Check in a new chat**

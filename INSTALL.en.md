@@ -4,7 +4,15 @@
 
 The Stata-side install (two commands) is in [README.en.md](README.en.md). This page shows the plugin install screens for Claude and ChatGPT. Read only the part for the app you use. Screenshots are from the Korean UI; button positions are the same.
 
+Marketplace address (same for Claude and ChatGPT):
+
+```
+mhjung0822/stata-mcp
+```
+
 > Whichever method you use, run `mcp_setup` in Stata for the tools to work.
+
+> Install with **one method only**. The marketplace install is recommended.
 
 ---
 
@@ -12,7 +20,7 @@ The Stata-side install (two commands) is in [README.en.md](README.en.md). This p
 
 Works in Claude Desktop and the Claude Code tab. **Installed from the marketplace, it updates automatically when a new version is out** — no need to download and upload a file again.
 
-> If you installed from the file (`stata-mcp.plugin`) before, remove the existing **Stata MCP** on the Plugins screen first, then follow the steps below. With both installed, the tools are duplicated.
+> If you installed from the file (`stata-mcp.plugin`) before, remove the existing **Stata MCP** on the Plugins screen first, then follow the steps below.
 
 1. In Claude Desktop, click **Plugins** in the left sidebar
 
@@ -58,7 +66,7 @@ Works in Work and Codex in the ChatGPT desktop app.
 
 ### 3-1. Claude — upload the file
 
-For offline use, or when the marketplace is not offered.
+For offline use, or when the marketplace is not offered. Do not use this if you already installed from the marketplace.
 
 > Installed from the file, it does not update automatically. For each new version, download the file again and upload it the same way.
 
