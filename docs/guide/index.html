@@ -68,6 +68,7 @@ h3 { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0
   padding: 8px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 0;
 }
 .nav button small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.nav .sep { margin: 12px 4px 4px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
 .nav button:hover { background: var(--sunken); }
 .nav button[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
 .nav button[aria-current="true"] small { color: var(--on-accent); opacity: 0.8; }
@@ -160,6 +161,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; }
   .nav button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; }
   .nav button small { display: none; }
+  .nav .sep { flex-basis: 100%; margin: 6px 0 0; padding-top: 8px; }
   .panel { padding: 18px 16px; }
   h1 { font-size: 22px; }
 }
@@ -449,6 +451,289 @@ var TOPICS = [
       { who: "claude", text: "작업폴더, 관측 수, 변수 수를 다시 읽었습니다. 이후 답은 이 상태를 기준으로 합니다." }
     ],
     tip: "<b>연결이 끊긴 것 같으면</b> Stata 에서 <code>mcp_setup</code> 을 다시 치면 됩니다."
+  },
+  {
+    id: "scenario", group: "따라 하기", name: "분석 한 번 끝까지", hint: "기초통계량 → 회귀 → 워드 파일",
+    lead: "데이터를 살펴보고, 회귀분석을 하고, 결과를 워드 파일로 만드는 데까지 세 번 말하면 됩니다. Stata 에 들어 있는 연습용 auto 데이터로 따라 해 보세요. 내 데이터라면 변수 이름만 바꾸면 됩니다.",
+    parts: [
+      {
+        name: "1. 기초통계량",
+        lead: "분석에 쓸 변수가 어떻게 생겼는지부터 봅니다. 평균과 표준편차, 범주형 변수는 빈도를 청합니다.",
+        says: [
+          { text: "auto 데이터 불러와서 price, mpg, weight 기초통계량 보여 줘. foreign 은 빈도로", where: "연속형과 범주형을 함께" },
+          { text: "foreign 별로 나눠서 보여 줘", where: "집단별로 비교할 때" },
+          { text: "결측이 있는 변수 있어?", where: "분석 전에 확인" }
+        ],
+        talk: [
+          { who: "user", text: "auto 데이터 불러와서 price, mpg, weight 기초통계량 보여 줘. foreign 은 빈도로" },
+          { who: "side", at: "stata", text: "명령이 실행됩니다" },
+          { who: "stata", lines: [
+            [". sysuse auto, clear", 1],
+            ["(1978 automobile data)", 0],
+            ["", 0],
+            [". summarize price mpg weight", 1],
+            ["", 0],
+            ["    Variable |        Obs        Mean    Std. dev.       Min        Max", 0],
+            ["-------------+---------------------------------------------------------", 0],
+            ["       price |         74    6165.257    2949.496       3291      15906", 0],
+            ["         mpg |         74     21.2973    5.785503         12         41", 0],
+            ["      weight |         74    3019.459    777.1936       1760       4840", 0],
+            ["", 0],
+            [". tabulate foreign", 1],
+            ["", 0],
+            [" Car origin |      Freq.     Percent        Cum.", 0],
+            ["------------+-----------------------------------", 0],
+            ["   Domestic |         52       70.27       70.27", 0],
+            ["    Foreign |         22       29.73      100.00", 0]
+          ], note: "출력 일부" },
+          { who: "claude", text: "74대입니다. 가격은 평균 6,165달러(표준편차 2,949)이고 3,291달러에서 15,906달러까지 퍼져 있습니다. 연비는 평균 21.3, 무게는 평균 3,019파운드입니다. 수입차가 22대(29.7%)입니다." }
+        ]
+      },
+      {
+        name: "2. OLS 회귀분석",
+        lead: "종속변수와 설명변수를 말하면 됩니다. 범주형 변수는 범주형이라고 알려 주면 Claude 가 Stata 표기(i.)로 넣습니다.",
+        says: [
+          { text: "price 를 mpg, weight, foreign 으로 회귀해 줘. foreign 은 범주형이야", where: "기본 OLS" },
+          { text: "표준오차를 강건 표준오차로 다시 해 줘", where: "앞 모형을 고쳐서" },
+          { text: "weight 계수를 어떻게 읽어야 해?", where: "결과를 더 물어볼 때" }
+        ],
+        talk: [
+          { who: "user", text: "price 를 mpg, weight, foreign 으로 회귀해 줘. foreign 은 범주형이야" },
+          { who: "side", at: "stata", text: "명령이 실행됩니다" },
+          { who: "stata", lines: [
+            [". regress price mpg weight i.foreign", 1],
+            ["", 0],
+            ["Number of obs = 74      F(3, 70) = 23.29      R-squared = 0.4996", 0],
+            ["", 0],
+            ["       price | Coefficient  Std. err.      t    P>|t|", 0],
+            ["-------------+----------------------------------------", 0],
+            ["         mpg |    21.8536   74.22114     0.29   0.769", 0],
+            ["      weight |   3.464706    .630749     5.49   0.000", 0],
+            ["     foreign |", 0],
+            ["    Foreign  |    3673.06   683.9783     5.37   0.000", 0],
+            ["       _cons |  -5853.696   3376.987    -1.73   0.087", 0]
+          ], note: "출력 일부" },
+          { who: "claude", text: "무게가 1파운드 늘면 가격이 약 3.46달러 높습니다 (p < 0.001). 무게와 연비가 같을 때 수입차가 국산차보다 약 3,673달러 비쌉니다 (p < 0.001). 연비는 무게와 수입 여부를 통제하면 유의하지 않습니다 (p = 0.769). R² 는 0.50 입니다." }
+        ]
+      },
+      {
+        name: "3. 워드 파일 만들기",
+        lead: "앞에서 본 기초통계량과 회귀 결과를 표로 정리해 워드 파일로 저장합니다. 숫자를 손으로 옮겨 적지 않습니다. Stata 가 표를 만들어 파일에 직접 넣습니다.",
+        says: [
+          { text: "기초통계량 표와 회귀표를 워드 파일로 만들어 줘", where: "두 표를 한 파일에" },
+          { text: "회귀표에 별표와 표준오차 넣어 줘", where: "표 모양을 정할 때" },
+          { text: "파일 이름은 auto_tables.docx 로, 작업 폴더에 저장해 줘", where: "이름과 자리를 정할 때" }
+        ],
+        talk: [
+          { who: "user", text: "기초통계량 표와 회귀표를 워드 파일로 만들어 줘" },
+          { who: "side", at: "stata", text: "명령이 실행됩니다" },
+          { who: "stata", lines: [
+            [". putdocx begin", 1],
+            [". dtable price mpg weight i.foreign", 1],
+            ["", 0],
+            ["N                                74", 0],
+            ["Price         6,165.257 (2,949.496)", 0],
+            ["Mileage (mpg)        21.297 (5.786)", 0],
+            ["Weight (lbs.)   3,019.459 (777.194)", 0],
+            ["Car origin", 0],
+            ["  Domestic               52 (70.3%)", 0],
+            ["  Foreign                22 (29.7%)", 0],
+            ["", 0],
+            [". putdocx collect", 1],
+            [". etable, showstars showstarsnote mstat(N) mstat(r2)", 1],
+            ["", 0],
+            ["Mileage (mpg)              21.854", 0],
+            ["                         (74.221)", 0],
+            ["Weight (lbs.)               3.465 **", 0],
+            ["                          (0.631)", 0],
+            ["Car origin", 0],
+            ["  Foreign                3673.060 **", 0],
+            ["                        (683.978)", 0],
+            ["Intercept               -5853.696", 0],
+            ["                       (3376.987)", 0],
+            ["Number of observations         74", 0],
+            ["R-squared                    0.50", 0],
+            ["** p<.01, * p<.05", 0],
+            ["", 0],
+            [". putdocx collect", 1],
+            [". putdocx save \"auto_tables.docx\", replace", 1],
+            ["successfully created \"auto_tables.docx\"", 0]
+          ], note: "출력 일부" },
+          { who: "claude", text: "auto_tables.docx 를 작업 폴더에 저장했습니다. 표 1 은 기초통계량(평균과 표준편차, 수입 여부는 빈도), 표 2 는 회귀 결과(계수, 괄호 안 표준오차, 별표)입니다." }
+        ]
+      }
+    ],
+    tip: "<b>파일이 어디에 저장됐는지 모르겠으면</b> “작업 폴더가 어디야?” 라고 물어보세요. 예시의 숫자는 Stata 에서 실제로 실행한 결과입니다. Claude 의 문장은 그때그때 다릅니다."
+  },
+  {
+    id: "scenario-vars", name: "변수 창으로 고르며 분석하기", hint: "이름을 치지 않고 체크해서",
+    lead: "변수가 많은 데이터에서는 이름을 외워 치는 것보다 목록에서 고르는 편이 빠릅니다. 앞의 분석을 변수 이름을 한 번도 치지 않고 해 봅니다. 고르는 것은 변수 창에서, 시키는 것은 채팅에서 합니다.",
+    parts: [
+      {
+        name: "1. 변수 창 열고 고르기",
+        lead: "변수 창에는 지금 Stata 에 열린 데이터의 변수 이름과 라벨이 나옵니다. 쓸 변수를 체크하면 「선택」 칸에 담깁니다.",
+        says: [
+          { text: "변수 창 열어 줘", where: "스킬로는 /stata-vars" }
+        ],
+        talk: [
+          { who: "user", text: "변수 창 열어 줘" },
+          { who: "side", text: "옆 패널에 변수 창이 열립니다. price, mpg, weight, foreign 을 체크합니다" }
+        ]
+      },
+      {
+        name: "2. 고른 변수로 기초통계량",
+        lead: "변수 이름 대신 ‘선택한 변수’ 라고 말합니다. Claude 가 변수 창의 「선택」 칸을 읽어 그 변수로 실행합니다.",
+        says: [
+          { text: "선택한 변수 기초통계량", where: "「선택」 칸에 담은 변수로" },
+          { text: "선택한 변수끼리 상관계수 보여 줘", where: "같은 변수로 다른 분석" }
+        ],
+        talk: [
+          { who: "user", text: "선택한 변수 기초통계량" },
+          { who: "side", at: "stata", text: "명령이 실행됩니다" },
+          { who: "stata", lines: [
+            [". summarize price mpg weight foreign", 1],
+            ["", 0],
+            ["    Variable |        Obs        Mean    Std. dev.       Min        Max", 0],
+            ["-------------+---------------------------------------------------------", 0],
+            ["       price |         74    6165.257    2949.496       3291      15906", 0],
+            ["         mpg |         74     21.2973    5.785503         12         41", 0],
+            ["      weight |         74    3019.459    777.1936       1760       4840", 0],
+            ["     foreign |         74    .2972973    .4601885          0          1", 0]
+          ] },
+          { who: "claude", text: "74대입니다. 가격은 평균 6,165달러, 연비는 평균 21.3, 무게는 평균 3,019파운드입니다. foreign 은 0 과 1 로 된 변수라 평균 0.297 은 수입차 비율(29.7%)입니다." }
+        ]
+      },
+      {
+        name: "3. 모형을 담아 회귀분석",
+        lead: "변수 창을 「모형」 으로 바꾸고 종속변수에 price, 설명변수에 mpg, weight, foreign 을 담습니다. foreign 은 범주형으로 표시합니다. 그다음 채팅에서는 모형을 돌리라고만 하면 됩니다.",
+        says: [
+          { text: "모형 돌려 줘", where: "「모형」 칸에 담은 식 그대로" },
+          { text: "모형을 강건 표준오차로 돌려 줘", where: "식은 그대로, 옵션만 말로" }
+        ],
+        talk: [
+          { who: "side", text: "변수 창의 「모형」 에 price 와 mpg, weight, foreign(범주형) 을 담습니다" },
+          { who: "user", text: "모형 돌려 줘" },
+          { who: "side", at: "stata", text: "명령이 실행됩니다" },
+          { who: "stata", lines: [
+            [". regress price mpg weight i.foreign", 1],
+            ["", 0],
+            ["Number of obs = 74      F(3, 70) = 23.29      R-squared = 0.4996", 0],
+            ["", 0],
+            ["       price | Coefficient  Std. err.      t    P>|t|", 0],
+            ["-------------+----------------------------------------", 0],
+            ["         mpg |    21.8536   74.22114     0.29   0.769", 0],
+            ["      weight |   3.464706    .630749     5.49   0.000", 0],
+            ["     foreign |", 0],
+            ["    Foreign  |    3673.06   683.9783     5.37   0.000", 0],
+            ["       _cons |  -5853.696   3376.987    -1.73   0.087", 0]
+          ], note: "출력 일부" },
+          { who: "claude", text: "무게가 1파운드 늘면 가격이 약 3.46달러 높고 (p < 0.001), 수입차가 약 3,673달러 비쌉니다 (p < 0.001). 연비는 유의하지 않습니다 (p = 0.769)." }
+        ]
+      },
+      {
+        name: "4. 변수를 바꿔 다시",
+        lead: "모형을 고칠 때도 창에서 합니다. 유의하지 않던 mpg 를 빼고 length 를 넣은 뒤, 같은 말을 한 번 더 합니다. 말은 그대로인데 창에 담긴 것이 바뀌었으니 실행되는 명령이 달라집니다.",
+        says: [
+          { text: "모형 다시 돌려 줘", where: "창에서 고친 뒤" },
+          { text: "앞 모형이랑 뭐가 달라졌어?", where: "두 결과를 견줄 때" }
+        ],
+        talk: [
+          { who: "side", text: "변수 창의 「모형」 에서 mpg 를 빼고 length 를 넣습니다" },
+          { who: "user", text: "모형 다시 돌려 줘" },
+          { who: "side", at: "stata", text: "명령이 실행됩니다" },
+          { who: "stata", lines: [
+            [". regress price weight length i.foreign", 1],
+            ["", 0],
+            ["Number of obs = 74      F(3, 70) = 28.39      R-squared = 0.5489", 0],
+            ["", 0],
+            ["       price | Coefficient  Std. err.      t    P>|t|", 0],
+            ["-------------+----------------------------------------", 0],
+            ["      weight |   5.774712   .9594168     6.02   0.000", 0],
+            ["      length |  -91.37083   32.82833    -2.78   0.007", 0],
+            ["     foreign |", 0],
+            ["    Foreign  |   3573.092    639.328     5.59   0.000", 0],
+            ["       _cons |   4838.021    3742.01     1.29   0.200", 0]
+          ], note: "출력 일부" },
+          { who: "claude", text: "무게가 같을 때 길이가 1인치 길면 가격이 약 91달러 낮습니다 (p = 0.007). 무게의 계수는 5.77 로 커졌고, 수입차 차이는 약 3,573달러로 비슷합니다. R² 는 0.50 에서 0.55 로 올랐습니다." }
+        ]
+      }
+    ],
+    tip: "<b>「선택」 과 「모형」 이 둘 다 비어 있으면</b> Claude 는 추측하지 않고 어느 변수인지 묻습니다. 다른 데이터를 열면 선택과 모형은 비워집니다. 예시의 숫자는 Stata 에서 실제로 실행한 결과입니다."
+  },
+  {
+    id: "scenario-push", name: "Stata 에서 돌리고 Claude 에게 묻기", hint: "llm push 로 결과만 보내기",
+    lead: "명령은 Stata 창에서 직접 치고, 해석이나 정리가 필요한 결과만 Claude 에게 보냅니다. 평소 쓰던 명령 앞에 llm push > 를 붙이면 됩니다. Claude 가 데이터를 건드리지 않으니 분석의 주도권은 Stata 창에 있습니다.",
+    parts: [
+      {
+        name: "1. 돌리면서 보내기",
+        lead: "명령 앞에 llm push > 를 붙여 실행합니다. 결과는 Stata 창에 평소처럼 나오고, 같은 결과가 Claude 쪽에 쌓입니다. 채팅에서 가져오라고 하면 그때 읽습니다.",
+        says: [
+          { text: "llm push > regress price mpg weight i.foreign", cmd: true, at: "stata", where: "실행하면서 결과를 보냄" },
+          { text: "push 결과 가져와", where: "스킬로는 /stata-pull" }
+        ],
+        talk: [
+          { who: "side", at: "stata", text: "Stata 창에 직접 칩니다" },
+          { who: "stata", lines: [
+            [". llm push > regress price mpg weight i.foreign", 1],
+            ["", 0],
+            ["Number of obs = 74      F(3, 70) = 23.29      R-squared = 0.4996", 0],
+            ["", 0],
+            ["       price | Coefficient  Std. err.      t    P>|t|", 0],
+            ["-------------+----------------------------------------", 0],
+            ["         mpg |    21.8536   74.22114     0.29   0.769", 0],
+            ["      weight |   3.464706    .630749     5.49   0.000", 0],
+            ["     foreign |", 0],
+            ["    Foreign  |    3673.06   683.9783     5.37   0.000", 0],
+            ["       _cons |  -5853.696   3376.987    -1.73   0.087", 0]
+          ], note: "출력 일부" },
+          { who: "user", text: "push 결과 가져와" },
+          { who: "claude", text: "#1 regress price mpg weight i.foreign 결과를 가져왔습니다. 무게가 1파운드 늘면 가격이 약 3.46달러 높고 (p < 0.001), 수입차가 약 3,673달러 비쌉니다 (p < 0.001). 연비는 유의하지 않습니다 (p = 0.769)." }
+        ]
+      },
+      {
+        name: "2. 메모를 달아 여러 개 보내기",
+        lead: "모형을 여러 개 돌릴 때는 note( ) 로 이름표를 붙여 보냅니다. 보낸 결과는 번호가 붙어 쌓이고, 나중에 한꺼번에 가져와 견줄 수 있습니다.",
+        says: [
+          { text: "llm push, note(모형 1) > regress price mpg weight i.foreign", cmd: true, at: "stata", where: "메모를 붙여 보냄" },
+          { text: "llm push, note(모형 2) > regress price weight length i.foreign", cmd: true, at: "stata", where: "두 번째 모형" },
+          { text: "push 결과 두 개를 비교표로 정리해 줘", where: "쌓인 결과를 한꺼번에" }
+        ],
+        talk: [
+          { who: "side", at: "stata", text: "두 모형을 차례로 보냅니다" },
+          { who: "stata", lines: [
+            [". llm push, note(모형 2) > regress price weight length i.foreign", 1],
+            ["", 0],
+            ["Number of obs = 74      F(3, 70) = 28.39      R-squared = 0.5489", 0],
+            ["", 0],
+            ["       price | Coefficient  Std. err.      t    P>|t|", 0],
+            ["-------------+----------------------------------------", 0],
+            ["      weight |   5.774712   .9594168     6.02   0.000", 0],
+            ["      length |  -91.37083   32.82833    -2.78   0.007", 0],
+            ["     foreign |", 0],
+            ["    Foreign  |   3573.092    639.328     5.59   0.000", 0],
+            ["       _cons |   4838.021    3742.01     1.29   0.200", 0]
+          ], note: "두 번째 모형 · 출력 일부" },
+          { who: "user", text: "push 결과 두 개를 비교표로 정리해 줘" },
+          { who: "claude", text: "모형 1 과 모형 2 를 나란히 놓았습니다. (표) 무게의 계수는 3.46 에서 5.77 로 커졌고, 수입차 차이는 3,673달러와 3,573달러로 비슷합니다. mpg 대신 length 를 넣은 모형 2 의 R² 가 0.55 로 모형 1 의 0.50 보다 높습니다." }
+        ]
+      },
+      {
+        name: "3. 요청까지 함께 보내기",
+        lead: "채팅으로 넘어가 다시 말하는 것이 번거로우면, 보낼 때 req( ) 에 할 말을 적습니다. 그 대화에서 푸쉬앱을 켜 두었다면 보내는 즉시 Claude 가 받아 그 요청대로 답합니다.",
+        says: [
+          { text: "푸쉬앱 켜 줘", where: "채팅에서 먼저 한 번" },
+          { text: "llm push, req(계수 해석해 줘) > regress price weight length i.foreign", cmd: true, at: "stata", where: "요청을 함께 보냄" },
+          { text: "푸쉬앱 꺼 줘", where: "더 받지 않으려면" }
+        ],
+        talk: [
+          { who: "user", text: "푸쉬앱 켜 줘" },
+          { who: "side", at: "stata", text: "llm push, req(계수 해석해 줘) > regress price weight length i.foreign 를 실행합니다" },
+          { who: "side", text: "채팅에 치지 않아도 결과가 이 대화로 들어옵니다" },
+          { who: "claude", text: "무게가 같을 때 길이가 1인치 길면 가격이 약 91달러 낮습니다 (p = 0.007). 길이가 같을 때 무게가 1파운드 늘면 약 5.77달러 높습니다 (p < 0.001). 수입차는 약 3,573달러 비쌉니다 (p < 0.001)." }
+        ]
+      }
+    ],
+    tip: "<b>자동으로 받기는 기본이 꺼짐</b>입니다. 켜지 않았다면 “push 결과 가져와” 라고 할 때 가져옵니다. 예시의 숫자는 Stata 에서 실제로 실행한 결과입니다."
   }
 ];
 
@@ -676,6 +961,7 @@ function select(id) {
 (function init() {
   var nav = document.getElementById("nav");
   TOPICS.forEach(function (t) {
+    if (t.group) nav.appendChild(el("div", "sep", t.group));
     var b = el("button");
     b.type = "button";
     b.dataset.id = t.id;
