@@ -1,4 +1,4 @@
 - Cleaner connect screen; details in: mcp_setup, status
-- Ask Claude "how do I use Stata MCP?" (or /stata-guide)
-- /stata-setup no longer asks; put what you want in your instructions
+- Ask Claude "how do I use Stata MCP?" (or /stata-mcp-guide)
+- Edit your working instructions by saying it: "add ... to my instructions", "stop asking at start"
 Details and how to update: https://mhjung0822.github.io/stata-mcp/news/

@@ -177,9 +177,9 @@ var TOPICS = [
     talk: [
       { who: "user", text: "사용법 알려 줘" },
       { who: "side", text: "옆 패널에 이 페이지가 열립니다" },
-      { who: "claude", text: "사용법을 옆에 열어 두었습니다. 예제 데이터로 하나 같이 해 볼까요? 분석 시키기, 변수 창, Stata 에서 결과 보내기 중에 골라 주세요." },
+      { who: "claude", text: "사용법을 열어 두었습니다. 어떤 것부터 해 볼까요? 분석 시키기, 변수 창, Stata 에서 결과 보내기, 작업 지침 보기 중에 골라 주세요." },
       { who: "user", text: "분석 시키기" },
-      { who: "claude", text: "auto 데이터를 열고 회귀를 하나 돌려 보겠습니다. 지금 Stata 에 열려 있는 데이터가 닫히는데 괜찮을까요?" }
+      { who: "claude", text: "채팅에 이렇게 말해 보세요: auto 데이터로 price 를 mpg, weight 에 회귀해 줘" }
     ],
     tip: "<b>연결됐는지 모르겠으면</b> 채팅에 “Stata 연결됐어?” 라고 물어보세요. 버전과 작업폴더가 한 줄로 돌아오면 연결된 것입니다."
   },
@@ -188,7 +188,8 @@ var TOPICS = [
     lead: "스킬은 채팅에 / 로 시작해 입력하는 명령입니다. 말로 요청하면 Claude 가 뜻을 해석해 알맞은 방법을 고르고, 스킬은 정해진 동작을 그대로 합니다. 명령을 정확히 알거나 결과만 빨리 보고 싶을 때 씁니다.",
     saysTitle: "스킬 목록",
     says: [
-      { text: "/stata-setup", cmd: true, where: "세션을 시작할 때. 연결·작업폴더 확인과 작업 지침 읽기. 지침만 다시 읽으려면 /stata-instruction" },
+      { text: "/stata-setup", cmd: true, where: "세션을 시작할 때. 연결·작업폴더 확인과 작업 지침 읽기" },
+      { text: "/stata-instruction", cmd: true, where: "작업 지침 보기. 고치려면 뒤에 바꿀 점을 적거나 말로 요청" },
       { text: "/stata-exec tabulate foreign", cmd: true, where: "뒤에 적은 명령을 고치지 않고 그대로 실행" },
       { text: "/stata-async bootstrap, reps(5000): regress price mpg weight", cmd: true, where: "오래 걸리는 명령을 뒤에서 돌리고 대화 계속" },
       { text: "/stata-pull", cmd: true, where: "Stata 에서 보낸 결과, 뒤에서 돌린 결과 가져오기" },
@@ -226,60 +227,48 @@ var TOPICS = [
       { who: "user", text: "이분산 검정 해 줘" },
       { who: "claude", text: "직전 회귀에 estat hettest 를 실행했습니다. (결과와 해석) …" }
     ],
-    tip: "<b>세션은 /stata-setup 으로 시작</b>하세요. 출력 형식이나 분석 규칙 같은 선호는 작업 지침에 적어 두면 이때 함께 읽힙니다."
+    tip: "<b>세션은 /stata-setup 으로 시작</b>하세요. 작업 지침이 이때 함께 읽힙니다. 지침을 바꾸는 방법은 ‘작업 지침 고치기’ 에 있습니다."
   },
   {
-    id: "instruction", name: "작업 지침 만들기", hint: "출력 형식·규칙을 한 번만 적기",
-    lead: "결과를 어떤 형식으로 보여 줄지, 해석은 어느 깊이로 할지, 늘 쓰는 옵션은 무엇인지 같은 선호를 지침으로 적어 둡니다. 만드는 방법은 아래 셋 중 하나만 고르면 되고, 고치는 방법은 모두 같습니다. /stata-setup 을 실행할 때 Claude 가 참조하는 지침이고, 읽은 뒤에는 그 세션 내내 그대로 따릅니다.",
+    id: "instruction", name: "작업 지침 고치기", hint: "출력 형식·규칙을 내 방식대로",
+    lead: "결과를 어떤 형식으로 보여 줄지, 해석은 어느 깊이로 할지는 작업 지침이, /stata-setup 때 무엇을 할지는 시작 지침이 정합니다. 둘 다 처음부터 들어 있고, 따로 설치할 것이 없습니다. 바꾸고 싶은 점을 Claude 에게 말하면 이 PC 에 저장되어 다음 대화에도 이어집니다.",
     parts: [
       {
-        name: "처음부터 만들기",
-        lead: "정해 둔 것이 없을 때 씁니다. Claude 가 몇 가지를 묻고, 답한 대로 지침을 써서 저장합니다.",
+        name: "말로 고치기",
+        lead: "바꿀 점을 그대로 말합니다. Claude 가 바뀌는 줄을 보여 주고, 확인하면 저장합니다.",
         says: [
-          { text: "stata-instruction 스킬 만들어 줘", where: "Claude 가 선호를 묻고 초안을 보여 준 뒤 저장합니다" }
+          { text: "지침에 ‘결과 해석은 짧게’ 추가해 줘", where: "일하는 방식 바꾸기" },
+          { text: "앞으로 표는 요청할 때만 만들어 줘", where: "‘앞으로’ 라고 하면 지침에 적습니다" },
+          { text: "/stata-instruction", cmd: true, where: "지금 지침을 불러와 보기" }
         ],
         talk: [
-          { who: "user", text: "stata-instruction 스킬 만들어 줘" },
-          { who: "claude", text: "세 가지만 여쭙겠습니다. 결과 아래에 해석을 붙일까요? 추정 결과를 표로 다시 정리할까요? 실행한 Stata 코드와 결과를 답에 같이 보여 드릴까요?" },
-          { who: "user", text: "해석은 짧게, 표는 요청할 때만, Stata 코드하고 결과도 같이 보여 줘" },
-          { who: "claude", text: "이렇게 적겠습니다. (지침 초안을 보여 줌) 저장할까요?" },
+          { who: "user", text: "지침에 ‘결과 해석은 짧게’ 추가해 줘" },
+          { who: "claude", text: "‘결과 해석’ 을 이렇게 바꾸겠습니다. (바뀌는 줄을 보여 줌) 저장할까요?" },
           { who: "user", text: "저장해" },
-          { who: "side", text: "stata-instruction 스킬로 저장합니다. Claude Code 에서는 Claude 가 바로 등록하고, 그 밖에서는 스킬 파일을 만들어 드리니 스킬로 올리면 됩니다" },
-          { who: "claude", text: "저장했습니다. 지금부터 이 지침대로 답하고, 다음 세션에서는 /stata-setup 때 읽습니다." }
+          { who: "claude", text: "저장했습니다. 지금부터 이 지침대로 답합니다." }
         ]
       },
       {
-        name: "예시를 참조해서 만들기",
-        lead: "아래 지침 예시를 복사해 Claude 채팅에 붙여 넣고, 그 아래에 바꿀 점을 말합니다.",
+        name: "시작 지침 고치기 (/stata-setup 때 하는 일)",
+        lead: "/stata-setup 을 치면 하는 일은 작업 지침과 따로 적혀 있습니다. 처음에는 작업 경로를 바꿀지, 변수 창을 열지 묻습니다. 빼거나 바꾸거나 더할 수 있습니다.",
         says: [
-          { text: "이 지침 그대로 stata-instruction 스킬로 저장해 줘", where: "예시를 그대로 쓰기" },
-          { text: "이 지침에서 해석은 빼고, 표는 요청할 때만 만들게 고쳐서 stata-instruction 스킬로 저장해 줘", where: "바꿀 점만 말하기" }
-        ],
-    file: {
-      title: "지침 예시",
-      name: "stata-instruction / SKILL.md",
-      text: "## 실행 형식\n- 실행할 명령을 먼저 코드블록으로 보여 주고 실행\n- 결과는 생략 없이 전체 출력\n- list 같은 데이터 행 출력은 Stata 창에서 확인 (답에 넣지 않음)\n\n## 결과 해석\n- 결과 아래에 해석을 덧붙임 (통계 초중급 수준)\n\n## 추정 결과 표기\n- 계수 + 표준오차 + 유의수준(*, **, ***)\n- 모형이 여러 개면 모형마다 표를 따로\n\n## 범주형 변수\n- 범주형 설명변수에는 i. 를 붙임"
-    }
+          { text: "시작할 때 묻지 마", where: "시작 지침을 끕니다. 다시 켜려면 ‘시작할 때 다시 물어봐’" },
+          { text: "시작할 때 변수 창은 묻지 말고 열어 줘", where: "묻는 대신 바로 하게 바꾸기" },
+          { text: "시작할 때 작업 폴더의 do 파일 목록도 보여 줘", where: "할 일 더하기" },
+          { text: "시작 지침 기본으로 되돌려 줘", where: "처음 상태로" }
+        ]
       },
       {
-        name: "예시 스킬을 내려받아 쓰기",
-        lead: "미리 만들어 둔 예시 스킬을 그대로 올려 씁니다. 바꿀 점은 올린 뒤에 Claude 에게 말하면 됩니다. 위 두 방법 중 하나로 만들었다면 내려받을 필요가 없습니다.",
-    link: {
-      title: "예시 스킬 내려받기",
-      label: "stata-instruction.zip 내려받기",
-      url: "https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/claude-plugins/stata-instruction.zip",
-      note: "새 탭에서 받아집니다. 안 열리면 주소를 복사해 브라우저에 붙여 넣으세요. 받은 파일을 그대로 스킬로 올립니다"
-    }
-      },
-      {
-        name: "만든 뒤 고치기",
-        lead: "어느 방법으로 만들었든 같습니다. 바꿀 점을 Claude 에게 말하면 됩니다.",
+        name: "되돌리기",
+        lead: "고친 것이 마음에 들지 않으면 직전 판이나 처음 상태로 돌아갑니다.",
         says: [
-          { text: "stata-instruction 스킬에 ‘Stata 코드하고 결과도 같이 보여 줘’ 추가해 줘", where: "Claude Code 에서는 Claude 가 바로 고치고, 그 밖에서는 고친 스킬 파일을 드립니다" }
+          { text: "방금 고친 것 취소해 줘", where: "직전 판으로. 한 번 더 말하면 취소가 취소됩니다" },
+          { text: "지침 기본으로 되돌려 줘", where: "처음 들어 있던 지침으로" },
+          { text: "지침 꺼 줘", where: "지침 없이 쓰기. 다시 켜려면 ‘지침 켜 줘’" }
         ]
       }
     ],
-    tip: "<b>스킬 이름은 stata-instruction 이어야</b> /stata-setup 이 읽습니다. 플러그인과 따로 설치하므로 업데이트해도 고친 내용이 남습니다. 형식뿐 아니라 분석 규칙, 자주 쓰는 옵션, 해석 깊이, 답하는 언어까지 적을 수 있습니다."
+    tip: "<b>지침은 이 PC 에 저장됩니다.</b> 파일 위치와 켜짐 여부는 Stata 에서 <code>mcp_setup, status</code> 로 볼 수 있습니다. 형식뿐 아니라 분석 규칙, 자주 쓰는 옵션, 해석 깊이, 답하는 언어까지 적을 수 있습니다."
   },
   {
     id: "run", name: "분석 시키기", hint: "말로 요청하면 Stata 가 실행",
