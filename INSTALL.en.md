@@ -36,7 +36,15 @@ Works in Claude Desktop and the Claude Code tab. **Installed from the marketplac
 
    <img src="images/claude-market-3.png" alt="URL field and the Sync button" width="640">
 
-5. **Install** the **Stata MCP** entry that appears → click **Continue** in the "local MCP server" dialog
+5. Click **+** (Add Stata MCP) on the **Stata MCP** entry that appears
+
+   <img src="images/claude-market-4.png" alt="Stata MCP in the marketplace list with its add button" width="640">
+
+   > Depending on the state of the Claude service, this screen (**Stata MCP** and its **+** button) may not appear right after you add the marketplace. If so, remove this marketplace under **Add** → **Manage marketplaces** at the top right of the Plugins screen, wait a little, and add it again from step 2. If you need it right away, download the plugin file and install it → [3-1. Claude — upload the file](#3-1-claude--upload-the-file)
+
+6. Click **Continue** in the "This plugin includes a local MCP server" dialog
+
+   <img src="images/claude-market-5.png" alt="Continue button in the local MCP server dialog" width="640">
 
 > See [USAGE.en.md](USAGE.en.md) for the slash commands. In the Claude Code tab they carry the `stata-mcp:` prefix (e.g. `/stata-mcp:stata-exec`). The plugin ships the Korean skill texts; the English skill pack is in [CHAT.en.md](CHAT.en.md).
 

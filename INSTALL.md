@@ -36,7 +36,15 @@ Claude Desktop 과 Claude Code 탭에서 쓸 수 있습니다. **마켓플레이
 
    <img src="images/claude-market-3.png" alt="URL 입력과 동기화 버튼" width="640">
 
-5. 목록에 나온 **Stata MCP** 를 **설치** → "로컬 MCP 서버" 안내 창에서 **계속**
+5. 목록에 나온 **Stata MCP** 의 **+** (Stata MCP 추가) 를 누릅니다
+
+   <img src="images/claude-market-4.png" alt="마켓플레이스 목록의 Stata MCP 와 추가 버튼" width="640">
+
+   > Claude 서비스 상태에 따라 마켓플레이스를 등록한 직후에 이 화면(**Stata MCP** 와 **+** 버튼)이 나오지 않을 수 있습니다. 그럴 때는 플러그인 화면 오른쪽 위 **추가** → **마켓플레이스 관리** 에서 이 마켓플레이스를 제거하고, 잠시 뒤에 2번부터 다시 추가하세요. 바로 써야 한다면 플러그인 파일을 내려받아 설치하세요 → [3-1. Claude — 파일 업로드](#3-1-claude--파일-업로드)
+
+6. "이 플러그인에는 로컬 MCP 서버가 포함되어 있습니다" 창에서 **계속** 을 누릅니다
+
+   <img src="images/claude-market-5.png" alt="로컬 MCP 서버 안내 창의 계속 버튼" width="640">
 
 > 슬래시 명령 목록과 사용법은 [USAGE.md](USAGE.md). Claude Code 탭에서는 이름 앞에 `stata-mcp:` 가 붙습니다 (예: `/stata-mcp:stata-exec`).
 
