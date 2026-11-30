@@ -1,0 +1,2 @@
+Claude 플러그인을 마켓플레이스로 설치하면 업데이트를 자동으로 받습니다.
+자세히: https://mhjung0822.github.io/stata-mcp/news/#notice
