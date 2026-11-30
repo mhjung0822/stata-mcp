@@ -1,4 +1,4 @@
-*! mcp_setup  v0.4.0  17nov2026
+*! mcp_setup  v0.4.1  30nov2026
 *!
 *! Stata-MCP 단일 진입점 — 설치 · 연결 · 업데이트를 이 명령 하나로 (구 mcp_set · mcp_connect 흡수).
 *! mcp_connect 는 이 명령을 부르는 별칭으로 남는다 (서버의 콘솔 Stata 띄우기 · 옛 문서용).
@@ -13,6 +13,7 @@
 *!   mcp_setup, update     // 패키지 재설치(net install ..., replace) 뒤 install 과 같이 받는다 — 드론 로드 전에만 (재시작 후 연결 전)
 *!   mcp_setup, updatecheck(off|on)  // 연결 시 새 버전 확인 + 연결 횟수 집계 끄기/켜기
 *!   mcp_setup, server     // (Go 서버 채널) 서버 실행 파일만 받아 ~/.stata_mcp/bin 에 둔다
+*!   mcp_setup, hidenotice // 연결 때 나오는 마켓플레이스 설치 안내 끄기 (0.14.1)
 *!
 *! 채널: 아래 base(받는 주소) 줄은 패키징 때 채널에 맞게 바뀐다 (원본 = 정식). channel 은 go — Java 서버 판은 v0.13.7 로 얼림(배포 저장소 java 브랜치).
 *!   go   = 서버가 Go 실행 파일. 패키지(pkg)에는 없고 여기서 받아 고정 자리에 둔다 (help DB 와 같은 방식).
@@ -25,7 +26,7 @@
 cap program drop mcp_setup
 program mcp_setup
     version 17.0
-    syntax [, INSTALL UPDATEDB UPDATE UPDATECHECK(string) SERVER ///
+    syntax [, INSTALL UPDATEDB UPDATE UPDATECHECK(string) SERVER HIDENOTICE ///
               RESET SHUTDOWN NAME(string) BRIDGEPORT(integer 8080) DRONEPORT(integer 0)]
 
     local base "https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/release"
@@ -34,6 +35,27 @@ program mcp_setup
     * ─── server: 서버 실행 파일만 (mcp_server 가 없을 때 부른다) ────────────
     if "`server'" != "" {
         _mcp_setup_server, base("`base'") channel("`channel'")
+        exit
+    }
+
+    * ─── hidenotice: 마켓플레이스 설치 안내 끄기 — 표시 파일 ~/.stata_mcp/notice_marketplace ──
+    if "`hidenotice'" != "" {
+        local old `"`c(pwd)'"'
+        quietly cd ~
+        local home `"`c(pwd)'"'
+        quietly cd `"`old'"'
+        capture mkdir `"`home'/.stata_mcp"'
+        tempname nfh
+        capture {
+            file open `nfh' using `"`home'/.stata_mcp/notice_marketplace"', write text replace
+            file write `nfh' "hidden" _n
+            file close `nfh'
+        }
+        if _rc {
+            di as error "[Stata-MCP] 안내를 끄지 못했습니다 — `home'/.stata_mcp 의 쓰기 권한을 확인하세요."
+            exit _rc
+        }
+        di as text "[Stata-MCP] 마켓플레이스 설치 안내를 껐습니다."
         exit
     }
 
@@ -466,6 +488,26 @@ program _mcp_setup_connect
 
     * ─── 변수 창 안내 — 서버 로컬 페이지 (브라우저·Claude 앱 브라우저 패널 어디서나) ────
     di as text `"[Vars] {browse "http://127.0.0.1:`bridgeport'/vars":변수 창 열기}  http://127.0.0.1:`bridgeport'/vars"'
+
+    * ─── 마켓플레이스 설치 안내 (0.14.1) — 연결할 때마다, mcp_setup, hidenotice 로 끌 때까지 ──
+    * 이 판에만 있는 안내 (0.14.2 ado 로 바뀌면 사라짐). 콘솔 Stata 는 건너뜀 — 사람이 안 보는 창.
+    * 홈 폴더는 cd ~ 로 읽는다 (USERPROFILE 은 Windows 한글 사용자 이름이 깨짐 — _mcp_setup_server 참고).
+    if "`c(console)'" != "console" {
+        local old `"`c(pwd)'"'
+        quietly cd ~
+        local home `"`c(pwd)'"'
+        quietly cd `"`old'"'
+        capture confirm file `"`home'/.stata_mcp/notice_marketplace"'
+        if _rc {
+            local inst "https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md"
+            di as text "[Stata-MCP] 앞으로의 업데이트를 원활하게 받으려면 Claude · ChatGPT 플러그인을 마켓플레이스로 설치하세요."
+            di as text "            마켓플레이스로 설치하면 스킬까지 함께 설치되고 자동으로 업데이트됩니다."
+            di as text "            플러그인 파일로 설치했거나 ChatGPT 에 MCP 주소만 등록했다면, 먼저 지운 뒤 마켓플레이스로 설치하세요."
+            di as text "            GitHub 저장소 마켓플레이스 주소: mhjung0822/stata-mcp"
+            di as text `"            설치 방법: {browse "`inst'":`inst'}"'
+            di as text "            마켓플레이스로 설치했으면 이 안내 끄기: {stata mcp_setup, hidenotice:mcp_setup, hidenotice}"
+        }
+    }
 
     * ─── help DB 선체크 — 없으면 1회 제안 ──────────────────────────────────
     * 거절하면 마커 파일을 남겨 매 연결마다 묻지 않는다. 나중엔 mcp_setup, updatedb.
