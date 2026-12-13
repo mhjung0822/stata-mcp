@@ -1,6 +1,6 @@
 # Using Stata MCP in the chat surface
 
-The **chat** surface of Claude Desktop does not use plugins. To use the Stata tools and slash commands there as well, install the two items below. If you only use Claude Desktop or Claude Code, skip this — the plugin in [README.en.md](README.en.md) section 4 is enough.
+The **chat** surface of Claude Desktop does not use plugins. To use the Stata tools and slash commands there as well, install the two items below. If you only use Cowork or the Code tab, skip this — the plugin in step ② of [README.en.md](README.en.md) is enough.
 
 ## 1. Install the extension (MCP connection)
 
@@ -28,10 +28,10 @@ The **chat** surface of Claude Desktop does not use plugins. To use the Stata to
 ## 2. Register the skills (slash commands)
 
 1. [Download `stata-skills-all-en.zip`](https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/claude-plugins/chat/stata-skills-all-en.zip)
-2. **Unzip it** — you get 11 per-skill zips
+2. **Unzip it** — you get 5 per-skill zips
 3. Claude Desktop → **Settings → Skills** → Upload → upload the extracted **per-skill zips** (do not upload the bundle zip itself)
 4. Upload once and it applies automatically to every device on the same account
-5. (optional) To keep working instructions (output format, depth of interpretation) as a skill, download [`stata-instruction-en.zip`](https://raw.githubusercontent.com/mhjung0822/stata-mcp/main/claude-plugins/stata-instruction-en.zip), edit its `SKILL.md` and upload it the same way — it is not part of the bundle, so updates never overwrite it
+5. Skills uploaded from 0.14.1 or earlier — `stata-vars` · `stata-push` · `stata-workflow` · `stata-help` · `stata-data-context` · `stata-data-fullcontext` · `stata-graph-export` · `stata-mcp-guide` · `stata-instruction` — are gone in 0.15.0; delete them in the Skills screen. Move anything you wrote in `stata-instruction` into the working instructions first ([USAGE.en.md](USAGE.en.md) 2-5)
 
 > A Korean edition also exists (`stata-skills-all.zip`). The skills share names across the two packs, so install only one language pack per account.
 
@@ -39,4 +39,4 @@ For the skill lineup and usage, see [USAGE.en.md](USAGE.en.md).
 
 ## 3. Check
 
-In a new chat, ask "What Stata version is this?" — if a tool call appears, you are connected. Otherwise see [TROUBLESHOOTING.md](TROUBLESHOOTING.md) (Korean).
+In a new chat, ask "Is Stata MCP connected?" — if the version and working folder come back, you are connected. Otherwise see [TROUBLESHOOTING.md](TROUBLESHOOTING.md) (Korean).

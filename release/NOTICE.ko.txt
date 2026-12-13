@@ -1,2 +1,2 @@
-Claude 플러그인을 마켓플레이스로 설치하면 업데이트를 자동으로 받습니다.
+0.15.0 은 플러그인도 업데이트해야 합니다 — Claude 는 마켓플레이스에서 업데이트하고 자동 업데이트를 켜 두세요. ChatGPT 는 플러그인을 업데이트하세요.
 자세히: https://mhjung0822.github.io/stata-mcp/news/#notice

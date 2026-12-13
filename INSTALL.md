@@ -18,7 +18,7 @@ mhjung0822/stata-mcp
 
 ## 1. Claude — 마켓플레이스
 
-Claude Desktop 과 Claude Code 탭에서 쓸 수 있습니다. **마켓플레이스로 설치하면 새 버전이 나올 때 자동으로 업데이트됩니다.** 파일을 다시 받아 올릴 필요가 없습니다.
+Claude Desktop 과 Claude Code 탭에서 쓸 수 있습니다. **설치한 뒤 마켓플레이스의 자동 업데이트(Sync automatically)를 켜 두면 새 버전이 나올 때 알아서 업데이트됩니다.** 처음엔 꺼져 있습니다. 켜지 않았다면 새 버전마다 마켓플레이스에서 업데이트(Check for updates)하세요. 파일을 다시 받아 올릴 필요가 없습니다.
 
 > 전에 파일(`stata-mcp.plugin`)로 설치했다면, 플러그인 화면에서 기존 **Stata MCP** 를 먼저 제거한 뒤 아래 순서로 설치하세요.
 
@@ -66,7 +66,7 @@ ChatGPT 데스크톱 앱의 Work 와 Codex 에서 쓸 수 있습니다. **마켓
 
    <img src="images/chatgpt-market-3.png" alt="개인용 탭 - stata-mcp-chatgpt 와 + 버튼" width="640">
 
-4. 새 대화에서 `Stata 버전 알려줘` 를 입력해 버전이 답으로 오면 연결 완료입니다
+4. 새 대화에서 `Stata MCP 연결됐어?` 라고 물어 버전과 작업폴더가 오면 연결 완료입니다
 
 ---
 
@@ -100,7 +100,7 @@ ChatGPT 데스크톱 앱의 Work 와 Codex 에서 쓸 수 있습니다. **마켓
 
    <img src="images/claude-plugin-6.png" alt="로컬 MCP 서버 안내 창" width="640">
 
-7. **Stata MCP** 화면에 **Skills · 11**, **커넥터 · 1** 이 보이고 오른쪽 위 스위치가 켜져 있으면 완료
+7. **Stata MCP** 화면에 **Skills · 5**, **커넥터 · 1** 이 보이고 오른쪽 위 스위치가 켜져 있으면 완료
 
    <img src="images/claude-plugin-7.png" alt="설치 완료 - Stata MCP 플러그인 화면" width="640">
 
@@ -124,6 +124,6 @@ ChatGPT 데스크톱 앱의 Work 와 Codex 에서 쓸 수 있습니다. **마켓
 
    <img src="images/chatgpt-mcp-3.png" alt="맞춤형 MCP에 연결 - 입력 예" width="640">
 
-4. 새 대화에서 `Stata 버전 알려줘` 를 입력해 버전이 답으로 오면 연결 완료입니다.
+4. 새 대화에서 `Stata MCP 연결됐어?` 라고 물어 버전과 작업폴더가 오면 연결 완료입니다.
 
 > 화면은 Mac 기준입니다. 포트를 바꿨다면 URL 의 `8080` 을 바꾼 포트로 입력하세요 (포트 설정은 [USAGE.md](USAGE.md) 8-4). 마켓플레이스 설치와 함께 쓰지 마세요.

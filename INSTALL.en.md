@@ -18,7 +18,7 @@ mhjung0822/stata-mcp
 
 ## 1. Claude — marketplace
 
-Works in Claude Desktop and the Claude Code tab. **Installed from the marketplace, it updates automatically when a new version is out** — no need to download and upload a file again.
+Works in Claude Desktop and the Claude Code tab. **After installing, turn on the marketplace's auto-update (Sync automatically) and new versions arrive on their own.** It starts off; if you leave it off, update from the marketplace (Check for updates) for each new version. No need to download and upload a file again.
 
 > If you installed from the file (`stata-mcp.plugin`) before, remove the existing **Stata MCP** on the Plugins screen first, then follow the steps below.
 
@@ -66,7 +66,7 @@ Works in Work and Codex in the ChatGPT desktop app. **Installed from the marketp
 
    <img src="images/chatgpt-market-3.png" alt="Personal tab - stata-mcp-chatgpt and the + button" width="640">
 
-4. In a new chat, type `What Stata version am I running?` — if the version comes back, you are connected
+4. In a new chat, ask `Is Stata MCP connected?` — if the version and working folder come back, you are connected
 
 ---
 
@@ -100,7 +100,7 @@ For offline use, or when the marketplace is not offered. Do not use this if you 
 
    <img src="images/claude-plugin-6.png" alt="Local MCP server notice" width="640">
 
-7. Done when the **Stata MCP** page shows **Skills · 11** and **Connectors · 1** with the switch at the top right turned on
+7. Done when the **Stata MCP** page shows **Skills · 5** and **Connectors · 1** with the switch at the top right turned on
 
    <img src="images/claude-plugin-7.png" alt="Installed - Stata MCP plugin page" width="640">
 
@@ -124,6 +124,6 @@ Entering only the address gives **the MCP connection only. The skills (slash com
 
    <img src="images/chatgpt-mcp-3.png" alt="Connect to a custom MCP - example" width="640">
 
-4. In a new chat, type `What Stata version am I running?` — if the version comes back, you are connected.
+4. In a new chat, ask `Is Stata MCP connected?` — if the version and working folder come back, you are connected.
 
 > Screenshots are from the Korean UI on Mac. If you changed the port, enter that port instead of `8080` in the URL (port settings: [USAGE.en.md](USAGE.en.md) 8-4). Do not use this together with the marketplace install.

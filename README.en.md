@@ -32,23 +32,29 @@ mhjung0822/stata-mcp
 | 3. Enter the address | enter **`mhjung0822/stata-mcp`** in URL → **Sync** | enter **`mhjung0822/stata-mcp`** in **Source** → **Add marketplace** |
 | 4. Install | **Install** **Stata MCP** → **Continue** | the **+** (add) button next to **stata-mcp-chatgpt** on the **Personal** tab |
 
-- **Installed from the marketplace, it updates automatically when a new version is out**
+- **In Claude, turn on the marketplace's auto-update (Sync automatically) and new versions arrive on their own** — it starts off; if you leave it off, update from the marketplace (Check for updates) for each new version. In ChatGPT, update the plugin for each new version (no reinstall needed)
 - Use **only one** of the two: the marketplace or the file (`stata-mcp.plugin`). If you installed from the file before, remove the existing Stata MCP plugin first, then install from the marketplace
 - Screenshots and other install methods: [INSTALL.en.md](INSTALL.en.md)
 
-**③ Check in a new chat** (either one)
+**③ Check in a new chat** — use either one
 
-```
-What Stata version am I running?
-```
+Way 1 (recommended) — also applies instructions, opens the app and receives pushes
 
 ```
 /stata-setup
 ```
 
-- `/stata-setup` also checks the environment and working folder in one go (in the Claude Code tab: `/stata-mcp:stata-setup`)
+Way 2 — just ask
 
-From then on, start Stata and run `mcp_setup`.
+```
+Is Stata MCP connected?
+```
+
+- Just asking is enough to use the Stata tools. `/stata-setup` also applies your working instructions, opens the Stata MCP app, starts receiving pushes and tells you about new versions, all at once (in the Claude Code tab: `/stata-mcp:stata-setup`). See [USAGE.en.md](USAGE.en.md) 2-2 for the difference
+
+From then on, run `mcp_setup` in Stata and `/stata-setup` in Claude.
+
+What changed in the new version is on the [news page](https://mhjung0822.github.io/stata-mcp/news/) (Korean).
 
 ---
 

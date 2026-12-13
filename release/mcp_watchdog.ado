@@ -93,9 +93,9 @@ program mcp_watchdog
     capture shell curl -s --max-time 2 -X POST "http://127.0.0.1:`bridgeport'/api/watchdog?enabled=`en'&graceSeconds=`grace'" > "`resp'" 2>`devnul'
 
     if `enabled' {
-        di as text "[Watchdog] Stata 종료 시 자동 정리 ON — 유예 `grace'초 (기록 + 서버 즉시 반영)"
+        di as text "[Watchdog] Auto-stop when Stata quits: ON - grace `grace's (saved, applied to the server now)"
     }
     else {
-        di as text "[Watchdog] 자동 정리 OFF — Stata 를 꺼도 서버 상주 (기록 + 서버 즉시 반영)"
+        di as text "[Watchdog] Auto-stop: OFF - the server stays up after Stata quits (saved, applied to the server now)"
     }
 end

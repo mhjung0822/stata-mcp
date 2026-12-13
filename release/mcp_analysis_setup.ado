@@ -17,7 +17,7 @@ program mcp_analysis_setup
         syntax
         local s : char _dta[mcp_setup]
         if `"`s'"' == "" {
-            di as text "저장된 분석 세팅이 없습니다."
+            di as text "No saved analysis setup."
             exit
         }
         mata: _mcp_anset_show(st_global("_dta[mcp_setup]"))
@@ -26,35 +26,35 @@ program mcp_analysis_setup
         syntax using/ [, REPLACE]
         local s : char _dta[mcp_setup]
         if `"`s'"' == "" {
-            di as error "저장된 분석 세팅이 없습니다."
+            di as error "No saved analysis setup."
             exit 198
         }
         if "`replace'" == "" {
             capture confirm new file `"`using'"'
             if _rc {
-                di as error `"파일이 이미 있습니다: `using' (덮어쓰려면 replace)"'
+                di as error `"File already exists: `using' (use replace to overwrite)"'
                 exit 602
             }
         }
         mata: _mcp_anset_export(st_global("_dta[mcp_setup]"), st_local("using"))
-        di as text `"분석 세팅을 내보냈습니다: `using'"'
+        di as text `"Analysis setup exported: `using'"'
     }
     else if "`sub'" == "import" {
         syntax using/
         confirm file `"`using'"'
         mata: st_local("s", _mcp_anset_import(st_local("using")))
         if `"`s'"' == "" {
-            di as error "JSON 에서 세팅 항목을 찾지 못했습니다."
+            di as error "No setup entries found in the JSON."
             exit 198
         }
         char _dta[mcp_setup] `s'
-        di as text "분석 세팅을 데이터에 넣었습니다. 다음 분석 시작 때 확인합니다 (파일에 남기려면 save)."
+        di as text "Analysis setup loaded into the data. It will be checked when the next analysis starts (save to keep it in the file)."
         mata: _mcp_anset_show(st_global("_dta[mcp_setup]"))
     }
     else if "`sub'" == "clear" {
         syntax
         char _dta[mcp_setup]
-        di as text "저장된 분석 세팅을 지웠습니다."
+        di as text "Saved analysis setup cleared."
     }
     else {
         di as error "mcp_analysis_setup: show | export using <file> [, replace] | import using <file> | clear"

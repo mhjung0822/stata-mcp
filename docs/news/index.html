@@ -59,13 +59,13 @@ code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wr
 
 .top { display: flex; flex-direction: column; gap: 6px; }
 .top p { color: var(--muted); }
-.draft { align-self: flex-start; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 1px 8px; }
+.beta { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 11.5px; font-weight: 500; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 7px; letter-spacing: 0.02em; }
 .jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .jump a { font-size: 13.5px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 14px; background: var(--surface); }
 .jump a:hover { border-color: var(--accent); }
 
 .section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.release { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.release { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 30px; min-width: 0; }
 .release-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
 .release-head .ver { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
 .release-head .date { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -83,6 +83,31 @@ code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wr
 .steps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
 .steps li::marker { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 .steps small { display: block; color: var(--muted); font-size: 13.5px; }
+.item { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.item p { color: var(--ink); }
+.item h4 { margin-top: 4px; }
+.release > .item { border-top: 1px solid var(--line); padding-top: 22px; }
+.release > h4 + .item { border-top: 0; padding-top: 0; }
+.ba div:has(> .was) > span:last-child { color: var(--muted); }
+.item > h3 code { color: inherit; font-size: 0.92em; }
+.item > h3 { font-size: 19.5px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 2px; }
+.item > h3::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: 3px; }
+.item .note { color: var(--ink); font-size: 14px; background: #fdecec; border-left: 3px solid #c0392b; border-radius: 4px; padding: 10px 14px; }
+.item .foot-note { color: var(--muted); font-size: 13px; margin-top: -4px; }
+.item .note strong { font-weight: 700; }
+.item .note b { color: #c0392b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .item .note { background: #3a1f1f; border-left-color: #e57373; } :root:not([data-theme="light"]) .item .note b { color: #e57373; } }
+.ba { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; }
+.ba div { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.ba .was, .ba .now { font-size: 12px; font-weight: 500; border-radius: 4px; text-align: center; padding: 0 6px; }
+.ba .was { color: var(--muted); background: var(--sunken); }
+.ba .now { color: var(--accent); background: var(--accent-soft); }
+.ref { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--muted); }
+.ref b { font-weight: 600; }
+.ref p { color: var(--muted); }
+.ref p b { color: var(--ink); }
+.how { display: flex; flex-direction: column; gap: 6px; }
+.how h5 { margin: 0; font-size: 14px; font-weight: 600; }
 
 .notices { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .notices li { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); }
@@ -104,9 +129,8 @@ code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wr
 <body>
 <div class="wrap">
   <header class="top">
-    <span class="draft">0.14.2 는 곧 배포됩니다</span>
     <h1>Stata MCP 소식</h1>
-    <p>버전마다 바뀐 것과 공지를 모아 둡니다. 최신이 위에 있습니다.</p>
+    <p>최신 버전에서 바뀐 것과 지금 공지입니다. 지난 버전은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/CHANGELOG.md">변경 기록</a>에 있습니다.</p>
     <nav class="jump" aria-label="구역">
       <a href="#update">업데이트</a>
       <a href="#notice">공지</a>
@@ -118,78 +142,105 @@ code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wr
 
     <article class="release">
       <div class="release-head">
-        <span class="ver">0.14.2</span>
-        <span class="date">2026-11-29</span>
+        <span class="ver">0.15.0</span>
+        <span class="date">2026-12-13</span>
       </div>
 
-      <div class="block">
-        <h4>바뀐 것</h4>
-        <ul class="changes">
-          <li>
-            <b>연결 화면이 정리됐습니다</b>
-            <span><code>mcp_setup</code> 을 치면 진행 줄 하나와 연결 정보만 나옵니다. 주소는 누르면 열립니다.</span>
-          </li>
-          <li>
-            <b><code>mcp_setup, status</code> 가 생겼습니다</b>
-            <span>연결 상태, 설정 파일과 로그 위치, 이용 조건, 연락처를 한 화면에서 봅니다.</span>
-          </li>
-          <li>
-            <b>제어판이 두 탭이 됐습니다</b>
-            <span>자주 쓰는 연결 · 열기 · 업데이트는 첫 탭에, 포트와 자동 종료 같은 설정은 둘째 탭에 있습니다. <code>mcp</code> 로 엽니다.</span>
-          </li>
-          <li>
-            <b>Claude 에게 사용법을 물을 수 있습니다</b>
-            <span>"Stata MCP 사용법 알려 줘" 라고 하거나 <code>/stata-mcp-guide</code> 를 치면 <a href="https://mhjung0822.github.io/stata-mcp/guide/">사용법 페이지</a>를 열고 예제 데이터로 같이 해 봅니다.</span>
-          </li>
-          <li>
-            <b>변수 창에서 고른 것을 더 정확히 읽습니다</b>
-            <span>고른 변수 중 지금 데이터에 없는 것은 알려 주고 남은 변수로 진행합니다.</span>
-          </li>
-          <li>
-            <b>작업 지침을 말로 고칩니다</b>
-            <span>지침은 처음부터 들어 있고 따로 설치하지 않습니다. "지침에 결과 해석은 짧게 추가해 줘" 처럼 말하면 이 PC 에 저장됩니다. "방금 고친 것 취소해 줘", "지침 기본으로 되돌려 줘" 로 되돌립니다.</span>
-          </li>
-          <li>
-            <b><code>/stata-setup</code> 의 질문을 끌 수 있습니다</b>
-            <span>작업 경로와 변수 창을 묻는 것이 번거로우면 "시작할 때 묻지 마" 라고 하세요. 다시 켜려면 "시작할 때 다시 물어봐".</span>
-          </li>
-          <li>
-            <b>새 버전과 공지를 연결할 때 알려 줍니다</b>
-            <span>알릴 것이 있을 때만 연결 정보 아래에 나옵니다. 끄려면 <code>mcp_setup, updatecheck(off)</code>.</span>
-          </li>
-          <li>
-            <b>Stata 화면의 문구가 영어가 됐습니다</b>
-            <span>한글이 깨지거나 링크 밑줄이 어긋나는 환경이 있어 명령 출력은 영어로 통일했습니다.</span>
-          </li>
-        </ul>
+      <h4>바뀐 것</h4>
+
+      <div class="item">
+        <h3>사용법 추가</h3>
+        <p>Stata MCP 에 어떤 기능이 있는지, 각 기능을 어떻게 쓰는지 보여 주는 도움말이 생겼습니다. 하고 싶은 일을 고르면 Claude 에게 뭐라고 말하면 되는지도 보여 줍니다. <b>아래 바뀐 내용과 새로 생긴 기능을 자세히 알고 싶으면 <a href="../guide/">사용법</a>을 보세요.</b></p>
       </div>
 
-      <div class="block">
-        <h4>연결하면 보이는 화면</h4>
-        <div class="results"><pre><span class="c">. mcp_setup</span>
-[Stata-MCP] Connecting .... done
+      <div class="item">
+        <h3>조사자료 메타 검색 추가<span class="beta">베타*</span></h3>
+        <p>조사 자료의 변수 · 측정 방식(문항 · 보기 · 결측 코드)과 분석용 자료를 만드는 Stata 명령어를 Claude 에게 물어봅니다. <b>한국의료패널</b>(2기 1~6차)과 <b>한국아동패널</b>(1~16차)이 들어 있습니다.</p>
+        <p class="foot-note">* 원자료와, 원자료를 직접 가공해 만든 통계량은 제공하지 않습니다.<br>※ 한국아동패널은 메타정보(변수 찾기 · 측정 방식)는 쓸 수 있지만 아직 검증 중이고, 자료 작성 명령어는 준비 중입니다.</p>
+        <h4>이렇게 물어봅니다</h4>
+        <div class="results"><pre><span class="c">나</span>  의료패널에서 흡연 관련 변수 찾아 줘
+<span class="c">Claude</span>  가구원 데이터 · 건강생활 습관 영역에 14개가 있습니다. 1~6차 모두 조사됐습니다.
+        s1 평생 흡연 여부 · s3 현재 매일·가끔·과거 흡연 여부 · s4 현재 매일 흡연량 …
 
-  Server         running · v0.14.2 · http://127.0.0.1:8080
-  Drone          running · v0.14.2 · port 8001
-  MCP endpoint   http://127.0.0.1:8080/mcp
-  Vars page      http://127.0.0.1:8080/vars
-  Push app       http://127.0.0.1:8080/pushes
-  Guide          https://mhjung0822.github.io/stata-mcp/guide/</pre></div>
+<span class="c">나</span>  s3 은 어떻게 측정했어?
+<span class="c">Claude</span>  문항 5-2 「현재 일반담배(궐련)를 피우십니까?」
+        1 현재 매일 피움 · 2 가끔 피움 · 3 과거에는 피웠으나 현재는 피우지 않음
+        -9 모름/무응답
+        응답 대상: 만 19세 이상 중 평생 흡연 경험이 있는 사람 (s1 에서 없음이면 묻지 않음)
+
+<span class="c">나</span>  Stata 로 어떻게 만들어?
+<span class="c">Claude</span>  차수별 가구원 파일(a_ind ~ f_ind)에 있습니다. -9 는 결측으로 바꿉니다.
+        s3 은 평생 한 번이라도 피운 사람에게만 물었으니(s1 이 3 이면 비어 있음), 흡연율은
+        s1 과 함께 정합니다. 현재흡연 = 평생 5갑 이상(s1 = 2) 이면서 지금 매일 · 가끔 피움(s3 = 1, 2).
+        6차 자료라면 이렇게 만듭니다.
+
+<span class="c">global khp "C:/data/khp"
+use "$khp/f_ind.dta", clear
+mvdecode s1 s3, mv(-9 = .)
+generate smoker = 0 if !missing(s1)
+replace smoker = 1 if s1 == 2 &amp; inlist(s3, 1, 2)</span></pre></div>
+        <p class="note"><b>* 베타</b> — <strong>조사자료 메타 검색은 JasonTG 가 제공하는 서비스로, 조사 기관과의 협의나 회사 정책에 따라 언제든지 제공이 바뀌거나 중단될 수 있어 베타로 둡니다.</strong></p>
       </div>
 
-      <div class="block">
-        <h4>업데이트하는 법</h4>
-        <ol class="steps">
-          <li>Stata 와 Claude 를 모두 종료합니다.</li>
-          <li>Stata MCP 아이콘이 사라졌는지 확인합니다.
-            <small>Windows 는 작업 표시줄 오른쪽 트레이, Mac 은 화면 위 메뉴 막대입니다. 남아 있으면 아이콘을 눌러 Exit Server 를 고릅니다.</small></li>
-          <li>Stata 를 켜고 <code>mcp_setup, update</code> 를 실행합니다.
-            <small><code>mcp_setup</code> 으로 연결하기 전에 실행해야 합니다.</small></li>
-          <li>Stata 를 다시 시작하고 <code>mcp_setup</code> 으로 연결합니다.</li>
-          <li>Claude 를 켭니다.
-            <small>플러그인을 마켓플레이스로 설치했다면 자동으로 올라갑니다. 파일로 올렸다면 새 플러그인 파일을 다시 올립니다.</small></li>
-        </ol>
+      <div class="item">
+        <h3>Stata MCP 앱 통합 · push 자동 받기</h3>
+        <div class="ba">
+          <div><span class="was">전</span><span>변수 창 · push 창이 따로 열렸고, push 자동 받기는 꺼져 있었습니다.</span></div>
+          <div><span class="now">지금</span><span>변수 · push · workflow 앱이 한 화면의 탭으로 모였고, push 는 자동으로 받습니다.</span></div>
+        </div>
+        <p>"앱 열어 줘" 라고 하면 열립니다. push 는 JasonTG 가 중계 서버를 제공해 따로 설정하지 않아도 처음부터 자동으로 받습니다. 끄려면 설정 → push.</p>
       </div>
+
+      <div class="item">
+        <h3>설정 추가</h3>
+        <p>앱 화면 오른쪽에 설정 탭이 새로 생겼습니다. 시작 지침 · 작업 지침 · push 받기 · 업데이트 · 공지를 여기서 보고 바꿉니다.</p>
+        <p><b>지침 체계도 바뀌었습니다.</b> 예전에는 시작할 때 하는 일이 고정돼 있었고, 지침은 <code>stata-instruction</code> 스킬을 계정에 올려 써서 고치기 번거로웠습니다. 이제는 시작 지침과 작업 지침을 설정에서 한곳에 모아 관리하므로, 내 방식에 맞게 마음대로 고칠 수 있습니다. 예전 <code>stata-instruction</code> 스킬은 지침과 겹치니 지워 주세요.</p>
+      </div>
+
+      <div class="item">
+        <h3><code>/stata-setup</code> 으로 저장된 설정 및 지침대로 시작</h3>
+        <div class="ba">
+          <div><span class="was">전</span><span>시작할 때 하는 일(작업 폴더 · 변수 창 묻기)이 고정돼 있어 바꿀 수 없었습니다.</span></div>
+          <div><span class="now">지금</span><span>Stata 에서 <code>mcp_setup</code>, Claude 에서 <code>/stata-setup</code> 하면 저장된 설정 · 시작 지침 · 작업 지침을 불러와 그대로 시작합니다. 셋 다 대화나 설정 탭에서 내 방식대로 고칠 수 있습니다.</span></div>
+        </div>
+        <p>기본 시작 지침에는 Stata 결과 창과 Claude 채팅에 고양이가 서로 인사하는 것이 들어 있습니다. <b>양쪽에 고양이가 보이면 잘 연결된 것입니다.</b></p>
+        <h4>시작 지침 예시 — 고양이 인사</h4>
+        <div class="results"><pre><span class="c">Stata 결과 창</span>
+   /\_/\
+ _( o.o )_
+|  U   U  |   "안녕 Stata, 나는 Claude 야."
+|_________|
+
+<span class="c">Claude 채팅</span>
+  /\_/\      .------------.
+ ( o.o )     | y = a + bx |   "안녕 Claude! 나는 Stata, 19 살이야."
+  /| |\______'------------'</pre></div>
+      </div>
+
+      <div class="item">
+        <h3>토큰 사용량 최적화</h3>
+        <p>도구와 <code>/</code> 명령을 정리해 Claude 가 대화마다 읽는 Stata 도구 분량이 0.14.1 보다 24% 줄었습니다. 줄어든 만큼 조사자료 메타 검색 도구가 들어갔습니다.</p>
+        <h4>/ 명령은 이렇게 바뀌었습니다</h4>
+        <div class="ba">
+          <div><span class="was">없어짐</span><span><code>/stata-vars</code> · <code>/stata-push</code> · <code>/stata-workflow</code> · <code>/stata-help</code> · <code>/stata-data-context</code> · <code>/stata-data-fullcontext</code> · <code>/stata-graph-export</code> — "변수 창 열어 줘", "regress 도움말 찾아 줘" 처럼 말로 하면 됩니다.</span></div>
+          <div><span class="now">새로</span><span><code>/stata-app</code> — 앱을 엽니다.</span></div>
+          <div><span class="was">그대로</span><span><code>/stata-setup</code> · <code>/stata-exec</code> · <code>/stata-async</code> · <code>/stata-pull</code></span></div>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>업데이트가 쉬워졌습니다</h3>
+        <div class="ba">
+          <div><span class="was">전</span><span>Stata 결과 창에 한 줄뿐이었고, 업데이트하려면 Stata · Claude 를 모두 끄고 트레이 아이콘까지 확인해야 했습니다.</span></div>
+          <div><span class="now">지금</span><span>Claude 가 알려 주고 받아 둡니다. 편할 때 Stata 를 다시 열고 <code>mcp_setup</code> 만 하면 끝입니다.</span></div>
+        </div>
+        <p>새 버전이나 공지가 있으면 <code>/stata-setup</code> 할 때 Claude 가 알려 줍니다. "받아 줘" 하면 대신 받아 두고, 문제가 있으면 앱의 설정 → 업데이트 · 공지에서 이전 버전으로 되돌립니다.</p>
+        <div class="ref">
+          <b>참고 — 0.14.1 에서 올릴 때 (이번 한 번만)</b>
+          <p>Stata 를 다시 시작해 연결 전에 <code>mcp_setup, update</code> → Stata 를 한 번 더 다시 시작하고 <code>mcp_setup</code>(Server · Drone 이 v0.15.0 이면 Stata 쪽은 끝) → <b>플러그인도 업데이트</b>(이번 판은 스킬이 바뀌어 꼭 필요 — Claude 는 마켓플레이스에서, ChatGPT 는 플러그인 업데이트). <b>앞으로는 이 절차가 필요 없습니다.</b></p>
+        </div>
+      </div>
+
     </article>
   </section>
 
@@ -197,16 +248,16 @@ code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wr
     <h2>공지</h2>
     <ul class="notices">
       <li>
-        <time datetime="2026-11-29">2026-11-29</time>
+        <time datetime="2026-12-13">2026-12-13</time>
         <div>
-          <b>Claude 플러그인은 마켓플레이스로 설치하세요</b>
-          <span>마켓플레이스로 설치하면 새 버전이 나올 때 자동으로 업데이트됩니다. 방법은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md">설치 안내</a>에 있습니다.</span>
+          <b>0.15.0 은 플러그인도 업데이트하세요</b>
+          <span>Stata 쪽을 0.15.0 으로 올린 뒤 플러그인도 업데이트합니다. Claude 는 마켓플레이스에서 Stata MCP 를 업데이트(Check for updates)하고, 자동 업데이트(Sync automatically)를 켜 두면 다음부터는 새 버전이 나올 때 알아서 올라갑니다(처음엔 꺼져 있습니다). ChatGPT 는 플러그인을 업데이트합니다(다시 설치할 필요 없음). 아직 파일로 설치했다면 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md">설치 안내</a>대로 마켓플레이스로 옮기세요.</span>
         </div>
       </li>
     </ul>
   </section>
 
-  <p class="foot">Stata 에서 이 페이지를 다시 열려면 <code>mcp_setup, status</code> 의 News 줄을 누릅니다. 사용법은 <a href="https://mhjung0822.github.io/stata-mcp/guide/">사용법 페이지</a>에 있습니다.</p>
+  <p class="foot">이 페이지는 앱의 설정 → 업데이트 · 공지, 또는 Stata 의 <code>mcp_setup, status</code> 의 News 줄에서 다시 엽니다. 지난 버전은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/CHANGELOG.md">변경 기록</a>, 사용법은 <a href="https://mhjung0822.github.io/stata-mcp/guide/">사용법 페이지</a>에 있습니다.<br>push 중계와 조사자료 메타 검색의 운영 비용은 JasonTG 가 부담하고 있습니다. 제공 방식은 회사 정책에 따라 바뀔 수 있습니다.</p>
 </div>
 </body>
 </html>

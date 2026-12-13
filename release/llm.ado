@@ -1,6 +1,11 @@
 cap program drop llm
 program llm
     version 17.0
+    // 드론 jar 경로 — 연결(mcp_setup)이 정한 것을 그대로 (같은 경로여야 같은 드론). 연결 전이면 고정 자리
+    if `"$MCP_JAR"' == "" {
+        mcp_path
+        global MCP_JAR `"`r(jar)'"'
+    }
 
     // `syntax` 가 콤마를 옵션 시작으로 해석하기 때문에,
     // > 뒤의 명령에 vce(robust) 같은 옵션이 들어가면 unknown option 에러.
@@ -37,7 +42,7 @@ program llm
         local base_cmd = word("`base_cmd'", 1)
 
         // 2. 자바에게 인자(base_cmd, cmd_str, clear_flag, note, request)를 넘기며 실행 위임
-        javacall com.stata_mcp.drone.StataMcpUtils executeAndPush, args("`base_cmd'" "`cmd_str'" "`_clear_flag'" `"`note'"' `"`request'"') jars(stata-drone.jar)
+        javacall com.stata_mcp.drone.StataMcpUtils executeAndPush, args("`base_cmd'" "`cmd_str'" "`_clear_flag'" `"`note'"' `"`request'"') classpath(`"$MCP_JAR"')
     }
     else {
         local _mcp_mode "both"
@@ -45,7 +50,7 @@ program llm
         if "`e'" != "" local _mcp_mode "e"
 
         local _mcp_cmd ""
-        javacall com.stata_mcp.drone.StataMcpUtils pushReturnValues, args("`_clear_flag'" `"`note'"' `"`request'"') jars(stata-drone.jar)
+        javacall com.stata_mcp.drone.StataMcpUtils pushReturnValues, args("`_clear_flag'" `"`note'"' `"`request'"') classpath(`"$MCP_JAR"')
     }
 
     if "`keep'" == "" {

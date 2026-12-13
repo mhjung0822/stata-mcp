@@ -26,7 +26,9 @@
 cap program drop mcp_server
 program mcp_server
     version 17.0
-    syntax [, STATUS STOP BRIDGEPORT(integer 8080) DRONEPORT(integer 8001)]
+    syntax [, STATUS STOP BRIEF BRIDGEPORT(integer 8080) DRONEPORT(integer 8001)]
+    * brief = mcp_setup 의 연결 중에 부를 때 — 평소 진행 줄("already running" · "spawned")을 내지 않는다.
+    * mcp_setup 이 "[Stata-MCP] 연결 중 .." 을 한 줄로 잇고 있으므로, 알릴 것이 있으면 먼저 줄을 바꾼다.
 
     * stderr 버림 리다이렉트 — Windows cmd 는 /dev/null 을 경로로 해석해 명령
     * 전체가 깨진다 (멱등성 체크가 항상 빈손 → mcp_connect 때마다 서버 중복
@@ -86,7 +88,7 @@ program mcp_server
         file read `fh' line
         capture file close `fh'
         if strpos(`"`line'"', "running") > 0 {
-            di as text "[Server] already running on port `bridgeport' — skip spawn"
+            if "`brief'" == "" di as text "[Server] already running on port `bridgeport' — skip spawn"
             exit
         }
     }
@@ -102,11 +104,12 @@ program mcp_server
         capture findfile stata-mcp-server.jar
         if _rc {
             * 둘 다 없음 = Go 서버 채널인데 아직 안 받았다 (mcp_setup 을 안 돌림) — 지금 받아 온다
+            if "`brief'" != "" di as text ""
             capture noisily mcp_setup, server
             capture confirm file `"`bin'"'
             if _rc {
-                di as text "[Server] 서버 파일이 없습니다 — Claude 를 켜면 플러그인이 서버를 띄우고, 이 Stata 는 그때 연결됩니다."
-                di as text "         (Stata 에서 띄우려면 인터넷 연결 후 {stata mcp_setup, server:mcp_setup, server})"
+                di as text "[Server] Server file not found - the plugin starts the server when Claude is opened, and this Stata connects then."
+                di as text "         (To start it from Stata, go online and run {stata mcp_setup, server:mcp_setup, server})"
                 exit
             }
         }
@@ -121,7 +124,7 @@ program mcp_server
             quietly shell chmod +x "`bin'"
             quietly shell bash -c 'for fd in {3..1023}; do eval "exec \$fd>&-"; done 2>/dev/null; nohup "`bin'" serve `bridgeport' --managed </dev/null >/dev/null 2>&1 & disown'
         }
-        di as text "[Server] spawned (detached)"
+        if "`brief'" == "" di as text "[Server] spawned (detached)"
         exit
     }
 
@@ -183,7 +186,7 @@ program mcp_server
         if `"`jbin'"' != "" local jrun `""`jbin'""'
         quietly shell bash -c 'for fd in {3..1023}; do eval "exec \$fd>&-"; done 2>/dev/null; nohup `jrun' -jar "`jar'" </dev/null >/dev/null 2>&1 & disown'
     }
-    di as text "[Server] spawned (detached)"
+    if "`brief'" == "" di as text "[Server] spawned (detached)"
 end
 
 * 고정 자리의 Go 서버 실행 파일 경로 — r(dir) · r(bin). mcp_setup · mcp_uninstall 도 이 자리를 쓴다.

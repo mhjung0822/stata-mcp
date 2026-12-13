@@ -1,2 +1,2 @@
-Install the Claude plugin from the marketplace to get updates automatically.
+0.15.0 needs the plugin updated too — in Claude, update from the marketplace and turn on auto-update; in ChatGPT, update the plugin.
 Details: https://mhjung0822.github.io/stata-mcp/news/#notice

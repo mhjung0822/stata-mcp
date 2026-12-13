@@ -1,4 +1,4 @@
-*! mcp_uninstall  v0.6.4  11nov2026
+*! mcp_uninstall  v0.7.0  30nov2026
 *!
 *! Stata-MCP 제거 — `net install` 한 PLUS 레이아웃만. 개발/수동 위치
 *! (c(sysdir_personal), ~/Documents/StataMCP/)는 건드리지 않는다.
@@ -10,8 +10,8 @@
 *!   mcp_uninstall, confirm all // + 설정/지침 데이터까지
 *!
 *! 제거 방식 (confirm):
-*!   1) ado uninstall stata-mcp  — 단일 설치면 파일 + stata.trk 추적 정리.
-*!      중복 설치면 이름이 모호(rc 101)라 무해 실패 →
+*!   1) mcp_stage, trkclean → ado uninstall "stata-mcp" — 중복 기록을 한 건으로 줄인 뒤 파일 + stata.trk 추적 정리
+*!      (이름은 따옴표 필수 — 맨 이름은 "-" 때문에 r(101))
 *!   2) 직접 erase  — c(sysdir_plus) 의 정확한 경로로 잔여 파일 확실히 제거.
 *!
 *! 주의: 공백 포함 경로(Application Support)를 sub-program 인자로 넘기면
@@ -29,7 +29,9 @@ program mcp_uninstall
         mcp_edit_instructions.ado mcp_load_serset.ado llm.ado    ///
         graph_meta_put.ado mcp.ado mcp.dlg mcp_setup.ado         ///
         mcp_menu.ado mcp_set_license.ado mcp_get_license.ado     ///
-        mcp_uninstall.ado
+        mcp_uninstall.ado mcp_setup_main.ado mcp_stage.ado       ///
+        mcp_path.ado mcp_watchdog.ado mcp_proc.ado               ///
+        mcp_analysis_setup.ado
     local jars stata-drone.jar stata-mcp-server.jar
     local data stata_mcp.properties stata_mcp_instructions.md    ///
         stata_mcp_instructions_example_full.md                   ///
@@ -54,9 +56,34 @@ program mcp_uninstall
     quietly cd ~
     local home `"`c(pwd)'"'
     quietly cd `"`old'"'
-    foreach x in stata-mcp-server stata-mcp-server.exe VERSION {
+    * 고정 자리 = 서버 실행 파일 · 드론 jar · help DB (0.14.2 부터 드론 · help DB 도 여기)
+    foreach x in stata-mcp-server stata-mcp-server.exe stata-mcp-server.exe.old VERSION stata-drone.jar ///
+                 stata_cmd_index.json stata_help_corpus.jsonl help_index_v2.json help_nodes_v2.jsonl HELPDB_VERSION {
         local ++nfiles
         local P`nfiles' `"`home'/.stata_mcp/bin/`x'"'
+    }
+    * 옛 자리(PLUS jar/)의 help DB
+    foreach x in stata_cmd_index.json stata_help_corpus.jsonl help_index_v2.json help_nodes_v2.jsonl HELPDB_VERSION {
+        local ++nfiles
+        local P`nfiles' `"`plus'jar/`x'"'
+    }
+    * 받아 둔 판 (~/.stata_mcp/pkg/<판>/ · STAGED · CURRENT · PREV) — 폴더는 지운 뒤 비면 지운다
+    local pkg `"`home'/.stata_mcp/pkg"'
+    local pdirs : dir `"`pkg'"' dirs "*"
+    foreach dd of local pdirs {
+        local pfl : dir `"`pkg'/`dd'"' files "*"
+        foreach x of local pfl {
+            local ++nfiles
+            local P`nfiles' `"`pkg'/`dd'/`x'"'
+        }
+    }
+    foreach x in STAGED CURRENT PREV BASE {
+        local ++nfiles
+        local P`nfiles' `"`pkg'/`x'"'
+    }
+    foreach x in skip_update helpdb_skip {
+        local ++nfiles
+        local P`nfiles' `"`home'/.stata_mcp/`x'"'
     }
     foreach x in stata-mcp-server stata-mcp-server.exe {
         local ++nfiles
@@ -96,8 +123,10 @@ program mcp_uninstall
     _mcp_unreg_menu
     global MCP_MENU_REGISTERED ""
 
-    * net 추적 정리 (단일 설치면 파일+trk; 중복이면 모호=무해 실패)
-    capture ado uninstall stata-mcp
+    * net 추적 정리 — 중복 기록을 최신 한 건으로 줄인 뒤 지운다. 이름은 따옴표로: 맨 이름(stata-mcp)은 "-" 때문에
+    * Stata 가 변수 목록으로 읽어 늘 r(101) "varlist not allowed" 였다 (11-30 실측 — 그동안 이 줄은 한 번도 안 됐다)
+    capture mcp_stage, trkclean
+    capture ado uninstall "stata-mcp"
 
     di as text "[Uninstall] Deleting files (PLUS):"
     forvalues i = 1/`nfiles' {
@@ -109,6 +138,12 @@ program mcp_uninstall
         }
     }
 
+    foreach dd of local pdirs {
+        capture rmdir `"`pkg'/`dd'"'
+    }
+    capture rmdir `"`pkg'"'
+    capture rmdir `"`home'/.stata_mcp/bin"'
+    global MCP_JAR
     di as text "[Uninstall] Done. Restart Stata to clear the menu/commands from memory."
     if "`all'" == "" {
         di as text "  (settings/instructions kept — use {stata mcp_uninstall, confirm all:mcp_uninstall, confirm all} to remove them)"

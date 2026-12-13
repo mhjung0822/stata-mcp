@@ -65,14 +65,14 @@ program mcp_menu
                 else {
                     file open `wfh' using `"`pf'"', write text replace
                 }
-                file write `wfh' _n "* ─── Stata-MCP: User 메뉴에 제어판 등록 (세션마다) ───" _n
+                file write `wfh' _n "* --- Stata-MCP: add the control panel to the User menu (each session) ---" _n
                 file write `wfh' "capture mcp_menu" _n
                 file close `wfh'
             }
             if _rc {
                 capture file close `wfh'
-                di as error "[Menu] profile.do 쓰기 실패 (권한 문제일 수 있음): " `"`pf'"'
-                di as error `"        수동으로 'capture mcp_menu' 한 줄을 profile.do 에 추가하세요."'
+                di as error "[Menu] Could not write profile.do (possibly a permission problem): " `"`pf'"'
+                di as error `"        Add this line to profile.do yourself: capture mcp_menu"'
                 exit
             }
             if `exists' {

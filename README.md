@@ -35,23 +35,29 @@ mhjung0822/stata-mcp
 | 3. 주소 입력 | URL 에 **`mhjung0822/stata-mcp`** 입력 → **동기화** | **출처** 에 **`mhjung0822/stata-mcp`** 입력 → **마켓플레이스 추가** |
 | 4. 설치 | **Stata MCP** 를 **설치** → **계속** | **개인용** 탭의 **stata-mcp-chatgpt** 옆 **+**(추가) 버튼 |
 
-- **마켓플레이스로 설치하면 새 버전이 나올 때 자동으로 업데이트됩니다**
+- **Claude 는 마켓플레이스의 자동 업데이트(Sync automatically)를 켜 두면 새 버전이 나올 때 알아서 업데이트됩니다** — 처음엔 꺼져 있습니다. 켜지 않았다면 새 버전마다 마켓플레이스에서 업데이트(Check for updates)하세요. ChatGPT 는 새 버전마다 플러그인을 업데이트합니다(다시 설치할 필요 없음)
 - 마켓플레이스와 파일(`stata-mcp.plugin`) 설치는 **둘 중 한 가지 방법으로만** 하세요. 전에 파일로 설치했다면 기존 Stata MCP 플러그인을 먼저 제거한 뒤 마켓플레이스로 설치합니다
 - 화면 그림과 다른 설치 방법은 [INSTALL.md](INSTALL.md)
 
-**③ 새 대화에서 확인** (둘 중 하나)
+**③ 새 대화에서 확인** — 둘 중 하나만
 
-```
-Stata 버전 알려줘
-```
+방법 1 (권고) — 작업 지침 · 앱 · push 받기까지 한 번에
 
 ```
 /stata-setup
 ```
 
-- `/stata-setup` 은 환경·작업 폴더 확인까지 한 번에 합니다 (Claude Code 탭에서는 `/stata-mcp:stata-setup`)
+방법 2 — 그냥 묻기
 
-다음부터는 Stata 를 켜고 `mcp_setup` 한 줄이면 됩니다.
+```
+Stata MCP 연결됐어?
+```
+
+- 그냥 물어도 Stata 도구는 바로 쓸 수 있습니다. `/stata-setup` 은 작업 지침 적용 · Stata MCP 앱 열기 · push 자동 받기 · 새 버전 알림까지 한 번에 켭니다 (Claude Code 탭에서는 `/stata-mcp:stata-setup`). 차이는 [USAGE.md](USAGE.md) 2-2
+
+다음부터는 Stata 에서 `mcp_setup`, Claude 에서 `/stata-setup` 이면 됩니다.
+
+새 버전에서 바뀐 것은 [소식](https://mhjung0822.github.io/stata-mcp/news/) 에 있습니다.
 
 ---
 
