@@ -1,2 +1,7 @@
-0.15.0 needs the plugin updated too — in Claude, update from the marketplace and turn on auto-update; in ChatGPT, update the plugin.
-Details: https://mhjung0822.github.io/stata-mcp/news/#notice
+          \  |  /
+        '. .---. .'
+      --  /     \  --
+  ~~~~~~~~~~~~~~~~~~~~~~~
+     ~~~~~  2027  ~~~~~
+Happy New Year! Wishing you a great 2027 with Stata MCP.
+Next: security (banned commands, protected frames, rules), DAG identification
